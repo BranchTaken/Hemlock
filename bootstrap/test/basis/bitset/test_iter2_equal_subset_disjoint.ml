@@ -51,6 +51,20 @@ let test () =
       | None, None -> not_reached ()
     ) bitset0 bitset1
   end in
+  let test_intersecting ms0 ms1 = begin
+    let bitset0 = of_list ms0 in
+    let bitset1 = of_list ms1 in
+    assert (not (is_empty bitset0));
+    assert (not (is_empty bitset1));
+    assert (not (disjoint bitset0 bitset1));
+    iter2 ~f:(fun a0_opt a1_opt ->
+      match a0_opt, a1_opt with
+      | Some _, Some _
+      | None, Some _
+      | Some _, None -> ()
+      | None, None -> not_reached ()
+    ) bitset0 bitset1
+  end in
   let test_lists = [
     [];
     [0L];
@@ -64,8 +78,37 @@ let test () =
     ([0L], [1L]);
     ([0L], [1L; 2L]);
     ([0L; 1L], [2L; 3L]);
+    ([0L; 2L], [1L; 3L]);
     ([0L; 1L], [2L; 3L; 4L]);
-    ([0L; 1L; 2L], [3L; 4L; 5L])
+    ([0L; 2L], [1L; 3L; 4L]);
+    ([1L; 3L], [0L; 2L; 4L]);
+    ([0L; 1L; 2L], [3L; 4L; 5L]);
+    ([0L; 2L; 4L], [1L; 3L; 5L])
+  ] in
+  let test_intersecting_list_pairs = [
+    ([0L], [0L]);
+    ([0L], [0L; 1L]);
+    ([1L], [0L; 1L]);
+    ([0L; 1L], [0L; 1L]);
+    ([0L; 1L], [0L; 2L]);
+    ([0L; 1L], [1L; 2L]);
+    ([1L; 2L], [0L; 1L]);
+    ([1L; 2L], [0L; 2L]);
+    ([1L; 2L], [1L; 3L]);
+    ([1L; 2L], [2L; 3L]);
+    ([0L; 1L; 2L], [0L; 1L; 2L]);
+    ([2L; 3L; 4L], [0L; 2L; 3L; 5L]);
+    ([2L; 3L; 4L], [0L; 2L; 4L; 5L]);
+    ([2L; 3L; 4L], [0L; 3L; 4L; 5L]);
+    ([2L; 3L; 4L], [0L; 1L; 2L]);
+    ([2L; 3L; 4L], [0L; 1L; 3L]);
+    ([2L; 3L; 4L], [0L; 1L; 4L]);
+    ([2L; 3L; 4L], [2L; 5L; 6L]);
+    ([2L; 3L; 4L], [3L; 5L; 6L]);
+    ([2L; 3L; 4L], [4L; 5L; 6L]);
+    ([2L; 3L; 4L], [0L; 2L; 5L]);
+    ([2L; 3L; 4L], [0L; 3L; 5L]);
+    ([2L; 3L; 4L], [0L; 4L; 5L])
   ] in
   List.iter test_lists ~f:(fun ms ->
     test_equal ms ms;
@@ -78,6 +121,12 @@ let test () =
     test_disjoint ms0 (List.rev ms1);
     test_disjoint (List.rev ms0) ms1;
     test_disjoint (List.rev ms0) (List.rev ms1);
+  );
+  List.iter test_intersecting_list_pairs ~f:(fun (ms0, ms1) ->
+    test_intersecting ms0 ms1;
+    test_intersecting ms0 (List.rev ms1);
+    test_intersecting (List.rev ms0) ms1;
+    test_intersecting (List.rev ms0) (List.rev ms1);
   )
 
 let _ = test ()

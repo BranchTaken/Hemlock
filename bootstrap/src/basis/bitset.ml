@@ -356,7 +356,7 @@ let subset t0 t1 =
   Nat.(bit_or t0 t1 = t0)
 
 let disjoint t0 t1 =
-  Nat.(bit_xor t0 t1 <> zero)
+  Nat.(bit_and t0 t1 = zero)
 
 let insert elm t =
   Nat.(bit_or (singleton elm) t)
