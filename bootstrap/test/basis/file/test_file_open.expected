@@ -1,6 +1,6 @@
 user_data:
     refcount: 2
-    pathname: "file"
+    pathname: "file_open"
     opcode: IORING_OP_OPENAT
     cqe:
         res: 0
@@ -21,7 +21,7 @@ sqring:
             opcode: IORING_OP_OPENAT
             user_data:
                 refcount: 2
-                pathname: "file"
+                pathname: "file_open"
                 opcode: IORING_OP_OPENAT
                 cqe:
                     res: 0
