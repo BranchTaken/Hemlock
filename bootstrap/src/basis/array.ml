@@ -806,7 +806,7 @@ module Slice = struct
 
     (* Repeatedly sweep through runs and merge pairs until only one run remains. Take care to
      * read/write linearly up/down based on the sweep direction, in order to improve cache locality.
-    *)
+     *)
     let rec merge ~cmp ~inplace src to_merge up dst merged = begin
       match to_merge, up, merged with
       | run0 :: run1 :: to_merge', true, _

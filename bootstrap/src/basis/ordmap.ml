@@ -563,7 +563,7 @@ let equal ~vequal t0 t1 =
   | true -> begin
       (* Equal AVL trees may have different internal structure. fold2_until is structure-agnostic,
        * so the following produces correct results even when coupled recursive traversal would fail.
-      *)
+       *)
       fold2_until ~init:true ~f:(fun _ kv0_opt kv1_opt ->
         match kv0_opt, kv1_opt with
         | Some (k, v0), Some (_k, v1) -> begin
