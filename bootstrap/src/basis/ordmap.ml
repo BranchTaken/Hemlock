@@ -76,14 +76,26 @@ module T = struct
   let leaf_init (k, v) =
     Leaf {k; v}
 
-  let node_init l (k, v) r =
+  let node_init l (k, v) n h r =
+    assert (n = (nnodes l) + 1L + (nnodes r));
+    assert (h > 1L);
+    assert (
+      let lh = height l in
+      let rh = height r in
+      (h = succ (max lh rh))
+      && ((max lh rh) - (min lh rh) < 2L)
+    );
+    Node {l; k; v; n; h; r}
+
+  let node_init_compute l (k, v) r =
+    let n = (nnodes l) + 1L + (nnodes r) in
+    let h = succ (max (height l) (height r)) in
+    node_init l (k, v) n h r
+
+  let leaf_or_node_init l (k, v) r =
     match l, r with
     | Empty, Empty -> leaf_init (k, v)
-    | _, _ -> begin
-        let n = (nnodes l) + 1L + (nnodes r) in
-        let h = succ (max (height l) (height r)) in
-        Node {l; k; v; n; h; r}
-      end
+    | _, _ -> node_init_compute l (k, v) r
 
   let length t =
     nnodes t.root
@@ -578,19 +590,19 @@ let join l kv r =
     match (height lr) <= (height r) + 1L with
     | true -> begin
         match (max (height lr) (height r)) <= (height ll) with
-        | true -> node_init ll l_kv (node_init lr kv r)
+        | true -> node_init_compute ll l_kv (leaf_or_node_init lr kv r)
         | false -> begin
             let n0, lr_kv, n1 = expose lr in
-            node_init (node_init ll l_kv n0) lr_kv (node_init n1 kv r)
+            node_init_compute (leaf_or_node_init ll l_kv n0) lr_kv (leaf_or_node_init n1 kv r)
           end
       end
     | false -> begin
         let lr' = join_left_tall lr kv r in
         match (height lr') <= (height ll) + 1L with
-        | true -> node_init ll l_kv lr'
+        | true -> node_init_compute ll l_kv lr'
         | false -> begin
             let n0, lr_kv', n1 = expose lr' in
-            node_init (node_init ll l_kv n0) lr_kv' n1
+            node_init_compute (node_init_compute ll l_kv n0) lr_kv' n1
           end
       end
   end in
@@ -599,19 +611,19 @@ let join l kv r =
     match (height rl) <= (height l) + 1L with
     | true -> begin
         match (max (height l) (height rl)) <= (height rr) with
-        | true -> node_init (node_init l kv rl) r_kv rr
+        | true -> node_init_compute (leaf_or_node_init l kv rl) r_kv rr
         | false -> begin
             let n0, rl_kv, n1 = expose rl in
-            node_init (node_init l kv n0) rl_kv (node_init n1 r_kv rr)
+            node_init_compute (leaf_or_node_init l kv n0) rl_kv (leaf_or_node_init n1 r_kv rr)
           end
       end
     | false -> begin
         let rl' = join_right_tall l kv rl in
         match (height rl') <= (height rr) + 1L with
-        | true -> node_init rl' r_kv rr
+        | true -> node_init_compute rl' r_kv rr
         | false -> begin
             let n0, rl_kv', n1 = expose rl' in
-            node_init n0 rl_kv' (node_init n1 r_kv rr)
+            node_init_compute n0 rl_kv' (node_init_compute n1 r_kv rr)
           end
       end
   end in
@@ -620,7 +632,7 @@ let join l kv r =
   match (lh > rh + 1L), (lh + 1L < rh) with
   | true, _ -> join_left_tall l kv r
   | _, true -> join_right_tall l kv r
-  | false, false -> node_init l kv r
+  | false, false -> leaf_or_node_init l kv r
 
 (* Join AVL trees (l, r) to form an AVL tree representing their union, where l's keys strictly
  * precede r's keys in the total key ordering. *)
@@ -763,9 +775,9 @@ let insert_node cmper ~k ~v node =
     | Empty -> Some (leaf_init (k, v))
     | Leaf {k; v=_} -> begin
         match cmper.cmp k_in k with
-        | Lt -> Some (node_init Empty (k_in, v_in) node)
+        | Lt -> Some (node_init Empty (k_in, v_in) 2L 2L node)
         | Eq -> None
-        | Gt -> Some (node_init node (k_in, v_in) Empty)
+        | Gt -> Some (node_init node (k_in, v_in) 2L 2L Empty)
       end
     | Node {l; k; v; n=_; h=_; r} -> begin
         match cmper.cmp k_in k with
@@ -802,14 +814,14 @@ let upsert ~k ~v t =
     | Empty -> leaf_init (k_in, v_in)
     | Leaf {k; v=_} -> begin
         match cmper.cmp k_in k with
-        | Lt -> node_init Empty (k_in, v_in) node
+        | Lt -> node_init Empty (k_in, v_in) 2L 2L node
         | Eq -> leaf_init (k_in, v_in)
-        | Gt -> node_init node (k_in, v_in) Empty
+        | Gt -> node_init node (k_in, v_in) 2L 2L Empty
       end
-    | Node {l; k; v; n=_; h=_; r} -> begin
+    | Node {l; k; v; n; h; r} -> begin
         match cmper.cmp k_in k with
         | Lt -> join (fn cmper (k_in, v_in) l) (k, v) r
-        | Eq -> node_init l (k_in, v_in) r
+        | Eq -> node_init l (k_in, v_in) n h r
         | Gt -> join l (k, v) (fn cmper (k_in, v_in) r)
       end
   end in
@@ -826,14 +838,14 @@ let update_node cmper ~k ~v node =
         | Eq -> Some (leaf_init (k_in, v_in))
         | Gt -> None
       end
-    | Node {l; k; v; n=_; h=_; r} -> begin
+    | Node {l; k; v; n; h; r} -> begin
         match cmper.cmp k_in k with
         | Lt -> begin
             match fn cmper (k_in, v_in) l with
             | None -> None
             | Some l' -> Some (join l' (k, v) r)
           end
-        | Eq -> Some (node_init l (k_in, v_in) r)
+        | Eq -> Some (node_init l (k_in, v_in) n h r)
         | Gt -> begin
             match fn cmper (k_in, v_in) r with
             | None -> None
@@ -906,7 +918,7 @@ let amend k ~f t =
         | Lt -> begin
             match f None with
             | None -> None
-            | Some v' -> Some (node_init Empty (k_in, v') node)
+            | Some v' -> Some (node_init Empty (k_in, v') 2L 2L node)
           end
         | Eq -> begin
             match f (Some v) with
@@ -916,10 +928,10 @@ let amend k ~f t =
         | Gt -> begin
             match f None with
             | None -> None
-            | Some v' -> Some (node_init node (k_in, v') Empty)
+            | Some v' -> Some (node_init node (k_in, v') 2L 2L Empty)
           end
       end
-    | Node {l; k; v; n=_; h=_; r} -> begin
+    | Node {l; k; v; n; h; r} -> begin
         match cmper.cmp k_in k with
         | Lt -> begin
             match fn cmper k_in ~f l with
@@ -929,7 +941,7 @@ let amend k ~f t =
         | Eq -> begin
             match f (Some v) with
             | None -> Some (join2 l r)
-            | Some v' -> Some (node_init l (k_in, v') r)
+            | Some v' -> Some (node_init l (k_in, v') n h r)
           end
         | Gt -> begin
             match fn cmper k_in ~f r with
@@ -1404,6 +1416,7 @@ let validate t =
             end
         in
         assert (n = (nnodes l) + 1L + (nnodes r));
+        assert (h > 1L);
         let lh = height l in
         let rh = height r in
         assert (h = succ (max lh rh));
