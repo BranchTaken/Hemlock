@@ -15,12 +15,16 @@ type t = {
   ml: (module Fmt.Formatter);
 }
 
+type prefix =
+  | Srcdir
+  | Dstdir
+
 let init_err _conf =
   File.Fmt.stderr
 
-let path_with_suffix ?(is_report=false) conf suffix =
+let path_with_suffix prefix ?(is_report=false) conf suffix =
   Path.join [
-    (Conf.srcdir conf);
+    (match prefix with Srcdir -> Conf.srcdir conf | Dstdir -> Conf.dstdir conf);
     Path.of_string (match is_report with false -> "" | true -> "hocc");
     Path.of_segment (Path.Segment.join [
       (Conf.module_ conf);
@@ -38,7 +42,7 @@ let open_infile_as_text path =
   | Error _ as error -> error
 
 let init_hmhi conf =
-  let path = path_with_suffix conf ".hmhi" in
+  let path = path_with_suffix Srcdir conf ".hmhi" in
   match open_infile_as_text path with
   | Ok text -> Some text
   | Error _ -> None
@@ -55,7 +59,7 @@ let open_error ~err path error =
   Stdlib.exit 1
 
 let init_hmh conf ~err =
-  let path = path_with_suffix conf ".hmh" in
+  let path = path_with_suffix Srcdir conf ".hmh" in
   match open_infile_as_text path with
   | Ok text -> text
   | Error error -> open_error ~err path error
@@ -131,7 +135,7 @@ let fini_formatter ?(is_report=false) conf conflicts ~err ~log formatter suffix 
   | true -> begin
       match Fmt.sync formatter with
       | To_string s -> begin
-          let path = path_with_suffix ~is_report conf suffix in
+          let path = path_with_suffix Dstdir ~is_report conf suffix in
           let log' = log |> Fmt.fmt "hocc: Writing " |> Path.pp path |> Fmt.fmt "\n" in
           let formatter = open_outfile_as_formatter ~is_report ~err path in
           let formatter' = formatter |> Fmt.fmt s |> Fmt.flush in
