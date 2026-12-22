@@ -4,7 +4,7 @@ open! Basis.Rudiments
 module T = struct
   type t = {
     items: (Lr0Item.t, Lr1Item.t, Lr0Item.cmper_witness) Ordmap.t;
-    core: Lr0Itemset.t;
+    core: Lr0Itemset.t lazy_t;
   }
 
   let hash_fold {items; _} state =
@@ -16,7 +16,7 @@ module T = struct
   let pp {items; core} formatter =
     formatter
     |> Fmt.fmt "{items=" |> Ordmap.pp Lr1Item.pp items
-    |> Fmt.fmt "; core=" |> Lr0Itemset.pp core
+    |> Fmt.fmt "; core=" |> Lr0Itemset.pp (Lazy.force core)
     |> Fmt.fmt "}"
 
   let fmt_hr precs symbols ?(alt=false) ?(width=0L) {items; _} formatter =
@@ -46,16 +46,23 @@ module Seq = struct
     Ordmap.Seq.init items
 end
 
+let core_impl items =
+  Ordmap.fold ~init:Lr0Itemset.empty ~f:(fun core (lr0item, _lr1item) ->
+    Lr0Itemset.insert lr0item core
+  ) items
+
 let empty =
+  let items = Ordmap.empty (module Lr0Item) in
   {
-    items=Ordmap.empty (module Lr0Item);
-    core=Lr0Itemset.empty;
+    items;
+    core=lazy (core_impl items);
   }
 
 let singleton (Lr1Item.{lr0item; _} as lr1item) =
+  let items = Ordmap.singleton (module Lr0Item) ~k:lr0item ~v:lr1item in
   {
-    items=Ordmap.singleton (module Lr0Item) ~k:lr0item ~v:lr1item;
-    core=Lr0Itemset.singleton lr0item;
+    items;
+    core=lazy (core_impl items);
   }
 
 let length {items; _} =
@@ -82,19 +89,23 @@ let get Lr1Item.{lr0item; follow} {items; _} =
 let mem lr1item t =
   Option.is_some (get lr1item t)
 
-let insert (Lr1Item.{lr0item; follow} as lr1item) ({items; core} as t) =
+let insert (Lr1Item.{lr0item; follow} as lr1item) ({items; _} as t) =
   match Ordmap.get lr0item items with
-  | None ->
-    {items=Ordmap.insert_hlt ~k:lr0item ~v:lr1item items; core=Lr0Itemset.insert lr0item core}
+  | None -> begin
+      let items = Ordmap.insert_hlt ~k:lr0item ~v:lr1item items in
+      {items; core=lazy (core_impl items)}
+    end
   | Some Lr1Item.{follow=t_follow; _} -> begin
       let lr1item' = Lr1Item.init ~lr0item ~follow:(Bitset.union follow t_follow) in
       {t with items=Ordmap.update_hlt ~k:lr0item ~v:lr1item' items}
     end
 
-let insert_hlt (Lr1Item.{lr0item; follow} as lr1item) ({items; core} as t) =
+let insert_hlt (Lr1Item.{lr0item; follow} as lr1item) ({items; _} as t) =
   match Ordmap.get lr0item items with
-  | None ->
-    {items=Ordmap.insert_hlt ~k:lr0item ~v:lr1item items; core=Lr0Itemset.insert lr0item core}
+  | None -> begin
+      let items = Ordmap.insert_hlt ~k:lr0item ~v:lr1item items in
+      {items; core=lazy (core_impl items)}
+    end
   | Some Lr1Item.{follow=t_follow; _} -> begin
       let t_follow' = Bitset.union follow t_follow in
       match Cmp.is_eq (Bitset.cmp t_follow t_follow') with
@@ -105,23 +116,28 @@ let insert_hlt (Lr1Item.{lr0item; follow} as lr1item) ({items; core} as t) =
         end
     end
 
-let merge1 (Lr1Item.{lr0item; follow} as lr1item) ({items; core} as t) =
+let merge1 (Lr1Item.{lr0item; follow} as lr1item) ({items; _} as t) =
   match Ordmap.get lr0item items with
-  | None ->
-    true, {items=Ordmap.insert_hlt ~k:lr0item ~v:lr1item items; core=Lr0Itemset.insert lr0item core}
+  | None -> begin
+      let items = Ordmap.insert_hlt ~k:lr0item ~v:lr1item items in
+      true, {items; core=lazy (core_impl items)}
+    end
   | Some Lr1Item.{follow=t_follow; _} -> begin
       let strict_superset = not (Bitset.is_empty (Bitset.diff follow t_follow)) in
       let lr1item' = Lr1Item.init ~lr0item ~follow:(Bitset.union follow t_follow) in
       strict_superset, {t with items=Ordmap.update_hlt ~k:lr0item ~v:lr1item' items}
     end
 
-let remove Lr1Item.{lr0item; follow} ({items; core} as t) =
+let remove Lr1Item.{lr0item; follow} ({items; _} as t) =
   match Ordmap.get lr0item items with
   | None -> t
   | Some Lr1Item.{follow=t_follow; _} -> begin
       let follow' = Bitset.diff t_follow follow in
       match Bitset.is_empty follow' with
-      | true -> {items=Ordmap.remove lr0item items; core=Lr0Itemset.remove lr0item core}
+      | true -> begin
+          let items = Ordmap.remove lr0item items in
+          {items; core=lazy (core_impl items)}
+        end
       | false -> begin
           let lr1item' = Lr1Item.init ~lr0item ~follow:follow' in
           {t with items=Ordmap.update_hlt ~k:lr0item ~v:lr1item' items}
@@ -144,10 +160,7 @@ let merge t0 t1 =
   ) t0
 
 let of_items items =
-  let core = Ordmap.fold ~init:Lr0Itemset.empty ~f:(fun core (lr0item, _lr1item) ->
-    Lr0Itemset.insert lr0item core
-  ) items in
-  {items; core}
+  {items; core=lazy (core_impl items)}
 
 let inter t0 t1 =
   match is_empty t0, is_empty t1 with
@@ -184,7 +197,7 @@ let diff t0 t1 =
     end
 
 let core {core; _} =
-  core
+  Lazy.force core
 
 let is_start {items; _} =
   Ordmap.fold_until ~init:false ~f:(fun _ (Lr0Item.{dot; _}, _lr1item) ->
@@ -206,11 +219,11 @@ let is_accept t =
     match Lr1Item.is_accept lr1item with is_accept -> is_accept, not is_accept
   ) t
 
-let compat_lr ({core=c0; _} as t0) ({core=c1; _} as t1) =
-  assert Lr0Itemset.(c0 = c1);
+let compat_lr t0 t1 =
+  assert (Lr0Itemset.( = ) (core t0) (core t1));
   t0 = t1
 
-let compat_pgm ({core=c0; _} as t0) ({core=c1; _} as t1) =
+let compat_pgm t0 t1 =
   let rec f o_seq t_seq = begin
     let rec compat_weak_follow_inner o_seq t_seq o_follow t_follow = begin
       match Seq.next_opt o_seq, Seq.next_opt t_seq with
@@ -237,7 +250,7 @@ let compat_pgm ({core=c0; _} as t0) ({core=c1; _} as t1) =
     | None, Some _
     | Some _, None -> not_reached ()
   end in
-  assert Lr0Itemset.(c0 = c1);
+  assert (Lr0Itemset.( = ) (core t0) (core t1));
   match Uns.(=) (length t0) (length t1) with
   | false -> false
   | true -> begin
@@ -246,6 +259,6 @@ let compat_pgm ({core=c0; _} as t0) ({core=c1; _} as t1) =
       f o_seq t_seq
     end
 
-let compat_lalr {core=c0; _} {core=c1; _} =
-  assert Lr0Itemset.(c0 = c1);
+let compat_lalr t0 t1 =
+  assert (Lr0Itemset.( = ) (core t0) (core t1));
   true
