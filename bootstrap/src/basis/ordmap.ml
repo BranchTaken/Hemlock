@@ -686,20 +686,24 @@ let rec split_node a cmper node =
 
 let subset ~vsubset t0 t1 =
   let rec fn cmper vsubset node0 node1 = begin
-    match node1 with
-    | Empty -> true
-    | Leaf {k; v} -> begin
-        let _, kv_of_opt, _ = split_node k cmper node0 in
-        match kv_of_opt with
-        | None -> false
-        | Some (_, v0) -> vsubset k v0 v
-      end
-    | Node {l; k; v; n=_; h=_; r} -> begin
-        let l0, kv_of_opt, r0 = split_node k cmper node0 in
-        match kv_of_opt with
-        | None -> false
-        | Some (_, v0) ->
-          (vsubset k v0 v) && (fn cmper vsubset l0 l) && (fn cmper vsubset r0 r)
+    match nnodes node0 >= nnodes node1 with
+    | false -> false (* Too few nodes in `node0` for `node1` to contain a subset. *)
+    | true -> begin
+        match node1 with
+        | Empty -> true
+        | Leaf {k; v} -> begin
+            let _, kv_of_opt, _ = split_node k cmper node0 in
+            match kv_of_opt with
+            | None -> false
+            | Some (_, v0) -> vsubset k v0 v
+          end
+        | Node {l; k; v; n=_; h=_; r} -> begin
+            let l0, kv_of_opt, r0 = split_node k cmper node0 in
+            match kv_of_opt with
+            | None -> false
+            | Some (_, v0) ->
+              (vsubset k v0 v) && (fn cmper vsubset l0 l) && (fn cmper vsubset r0 r)
+          end
       end
   end in
   fn t0.cmper vsubset t0.root t1.root
