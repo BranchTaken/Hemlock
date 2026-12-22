@@ -122,7 +122,7 @@ let resolve precs symbols prods symbol_index t =
   | _ -> begin
       (* Compute the subset of actions with maximal precedence, if any. Disjoint precedences are
        * incomparable, i.e. there is no maximal precedence in the presence of disjoint precedences.
-      *)
+       *)
       let max_prec_contrib = Ordset.fold_until ~init:(inter shift t)
         ~f:(fun max_prec_contrib prod_index ->
           match is_empty max_prec_contrib with
