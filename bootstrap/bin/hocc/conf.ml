@@ -364,7 +364,7 @@ let module_ {module_opt; _} =
   | None -> not_reached ()
   | Some m -> m
 
-let dstdir {dstdir_opt; _} =
+let dstdir ({dstdir_opt; _} as t) =
   match dstdir_opt with
-  | None -> Path.of_string "."
+  | None -> srcdir t
   | Some dstdir -> dstdir
