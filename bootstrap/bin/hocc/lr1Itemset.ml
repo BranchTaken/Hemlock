@@ -77,44 +77,43 @@ let choose {items; _} =
   | Some (_, lr1item) -> Some lr1item
 
 let get Lr1Item.{lr0item; follow} {items; _} =
-  match Ordmap.mem lr0item items with
-  | false -> None
-  | true -> begin
-      let Lr1Item.{follow=t_follow; _} = Ordmap.get_hlt lr0item items in
+  match Ordmap.get lr0item items with
+  | None -> None
+  | (Some {follow=t_follow; _}) as lr1item_opt -> begin
       match Bitset.subset t_follow follow with
       | false -> None
-      | true -> Ordmap.get lr0item items
+      | true -> lr1item_opt
     end
 
 let mem lr1item t =
   Option.is_some (get lr1item t)
 
-let insert (Lr1Item.{lr0item; follow} as lr1item) ({items; _} as t) =
-  match Ordmap.get lr0item items with
-  | None -> begin
-      let items = Ordmap.insert_hlt ~k:lr0item ~v:lr1item items in
-      {items; core=lazy (core_impl items)}
-    end
-  | Some Lr1Item.{follow=t_follow; _} -> begin
-      let lr1item' = Lr1Item.init ~lr0item ~follow:(Bitset.union follow t_follow) in
-      {t with items=Ordmap.update_hlt ~k:lr0item ~v:lr1item' items}
-    end
+let of_items items =
+  {items; core=lazy (core_impl items)}
 
-let insert_hlt (Lr1Item.{lr0item; follow} as lr1item) ({items; _} as t) =
-  match Ordmap.get lr0item items with
-  | None -> begin
-      let items = Ordmap.insert_hlt ~k:lr0item ~v:lr1item items in
-      {items; core=lazy (core_impl items)}
-    end
-  | Some Lr1Item.{follow=t_follow; _} -> begin
-      let t_follow' = Bitset.union follow t_follow in
-      match Cmp.is_eq (Bitset.cmp t_follow t_follow') with
-      | true -> halt "Item already present"
-      | false -> begin
-          let lr1item' = Lr1Item.init ~lr0item ~follow:t_follow' in
-          {t with items=Ordmap.update_hlt ~k:lr0item ~v:lr1item' items}
-        end
-    end
+let insert (Lr1Item.{lr0item; follow} as lr1item) {items; _} =
+  items
+  |> Ordmap.amend lr0item ~f:(fun lr1item_opt ->
+    match lr1item_opt with
+    | None -> Some lr1item
+    | Some Lr1Item.{follow=t_follow; _} ->
+      Some (Lr1Item.init ~lr0item ~follow:(Bitset.union follow t_follow))
+  )
+  |> of_items
+
+let insert_hlt (Lr1Item.{lr0item; follow} as lr1item) {items; _} =
+  items
+  |> Ordmap.amend lr0item ~f:(fun lr1item_opt ->
+    match lr1item_opt with
+    | None -> Some lr1item
+    | Some Lr1Item.{follow=t_follow; _} -> begin
+        let t_follow' = Bitset.union follow t_follow in
+        match Cmp.is_eq (Bitset.cmp t_follow t_follow') with
+        | true -> halt "Item already present"
+        | false -> Some (Lr1Item.init ~lr0item ~follow:t_follow')
+      end
+  )
+  |> of_items
 
 let merge1 (Lr1Item.{lr0item; follow} as lr1item) ({items; _} as t) =
   match Ordmap.get lr0item items with
@@ -128,21 +127,19 @@ let merge1 (Lr1Item.{lr0item; follow} as lr1item) ({items; _} as t) =
       strict_superset, {t with items=Ordmap.update_hlt ~k:lr0item ~v:lr1item' items}
     end
 
-let remove Lr1Item.{lr0item; follow} ({items; _} as t) =
-  match Ordmap.get lr0item items with
-  | None -> t
-  | Some Lr1Item.{follow=t_follow; _} -> begin
-      let follow' = Bitset.diff t_follow follow in
-      match Bitset.is_empty follow' with
-      | true -> begin
-          let items = Ordmap.remove lr0item items in
-          {items; core=lazy (core_impl items)}
-        end
-      | false -> begin
-          let lr1item' = Lr1Item.init ~lr0item ~follow:follow' in
-          {t with items=Ordmap.update_hlt ~k:lr0item ~v:lr1item' items}
-        end
-    end
+let remove Lr1Item.{lr0item; follow} {items; _} =
+  items
+  |> Ordmap.amend lr0item ~f:(fun lr1item_opt ->
+    match lr1item_opt with
+    | None -> None
+    | Some Lr1Item.{follow=t_follow; _} -> begin
+        let follow' = Bitset.diff t_follow follow in
+        match Bitset.is_empty follow' with
+        | true -> None
+        | false -> Some (Lr1Item.init ~lr0item ~follow:follow')
+      end
+  )
+  |> of_items
 
 let fold_until ~init ~f {items; _} =
   Ordmap.fold_until ~init ~f:(fun accum (_, lr1item) -> f accum lr1item) items
@@ -158,9 +155,6 @@ let merge t0 t1 =
     let lr1item_strict_superset, t = merge1 lr1item t in
     strict_superset || lr1item_strict_superset, t
   ) t0
-
-let of_items items =
-  {items; core=lazy (core_impl items)}
 
 let inter t0 t1 =
   match is_empty t0, is_empty t1 with
