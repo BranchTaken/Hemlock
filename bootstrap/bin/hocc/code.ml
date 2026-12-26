@@ -606,7 +606,7 @@ let hm_template = {|{
                 cmp t0 t1 =
                     Uns.cmp (index t0) (index t1)
 
-                pp {name_index; prec_set_index} =
+                pp {name_index; prec_set_index} formatter =
                     formatter
                       |> Fmt.fmt
                       "{%u=(^name_index
@@ -1207,7 +1207,7 @@ let hm_template = {|{
                         formatter
                           |> Fmt.fmt "ShiftAccept (%f(^Token.pp^)(^token^), %f(^State.pp^)(^state
                           ^))"
-                      | Reduce reduction ->
+                      | Reduce (token, reduction) ->
                         formatter
                           |> Fmt.fmt "Reduce (%f(^Token.pp^)(^token^), %f(^Stack.Reduction.pp
                           ^)(^reduction^))"
@@ -1232,12 +1232,14 @@ let hm_template = {|{
         let token_index = Token.index token
         let Spec.State.{actions; _} = Array.get state Spec.states
         match Map.get token_index actions with
-          | Some (Spec.Action.ShiftPrefix state') -> Ok {t with Status.ShiftPrefix (token, state')}
-          | Some (Spec.Action.ShiftAccept state') -> Ok {t with Status.ShiftAccept (token, state')}
+          | Some (Spec.Action.ShiftPrefix state') ->
+            Ok {t with status=Status.ShiftPrefix (token, state')}
+          | Some (Spec.Action.ShiftAccept state') ->
+            Ok {t with status=Status.ShiftAccept (token, state')}
           | Some (Spec.Action.Reduce prod_index) ->
             let Spec.Prod.{callback=callback_index; _} = Array.get prod_index Spec.prods
             let reduction = Stack.Reduction.init callback_index
-            Ok {t with Status.Reduce (token, reduction)}
+            Ok {t with status=Status.Reduce (token, reduction)}
           | None -> Error (token, t)
       | _ -> not_reached ()
 
@@ -1245,10 +1247,10 @@ let hm_template = {|{
         let open Status
         match status with
           | ShiftPrefix (token, state) ->
-            Ok {stack=shift token state stack; status=Prefix}
+            Ok {stack=Stack.shift ~symbol:(Token token) ~state stack; status=Prefix}
           | ShiftAccept (token, state) ->
             # Shift, perform the ⊥ reduction, and extract the accepted symbol from the stack.
-            let stack = shift token state stack
+            let stack = Stack.shift ~symbol:(Token token) ~state stack
             let pseudo_end_index = Token.index Token.PSEUDO_END
             let Spec.State.{actions; _} = Array.get state Spec.states
             match Map.get_hlt pseudo_end_index actions with
@@ -1295,7 +1297,7 @@ let hm_template = {|{
             match next token t with
               | Error _ -> expect
               | Ok _ -> Ordset.insert token expect
-        ) Token.protos
+          ) Token.protos
   }|}
 
 let state_of_synthetic_start_symbol symbols states synthetic_start_symbol =
