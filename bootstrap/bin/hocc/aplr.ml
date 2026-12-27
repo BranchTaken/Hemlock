@@ -34,7 +34,7 @@ let remergeable_action_sets states remergeables frontiers spines action_set0 act
         end
       | Some (ShiftPrefix _), Some (ShiftAccept _)
       | Some (ShiftAccept _), Some (ShiftPrefix _)
-        -> not_reached ()
+        -> (remergeables, frontiers, NotRemergeable spines), true
       | Some _, Some _ (* fold2 guarantees equality for reduces. *)
       | Some (ShiftPrefix _|ShiftAccept _), None
       | None, Some (ShiftPrefix _|ShiftAccept _)

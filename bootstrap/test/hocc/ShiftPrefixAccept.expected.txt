@@ -1,0 +1,189 @@
+ShiftPrefixAccept grammar
+
+Tokens
+    token EPSILON "ε"
+        First: {"ε"}
+        Follow: {}
+    token PSEUDO_END "⊥"
+        First: {"⊥"}
+        Follow: {"ε"}
+    token T
+        First: {T}
+        Follow: {"⊥", T}
+Non-terminals
+    start A
+        First: {T}
+        Follow: {"⊥", T}
+        Productions
+            A ::= B T T
+            A ::= T A B
+            A ::= T A T T
+    start A'
+        First: {T}
+        Follow: {"ε"}
+        Productions
+            A' ::= A "⊥"
+    nonterm B
+        First: {T}
+        Follow: {"⊥", T}
+        Productions
+            B ::= T T T
+APLR(1) States
+    State 0 [0.0]
+        Kernel
+            [A' ::= · A "⊥", {"ε"}]
+        Added
+            [A ::= · B T T, {"⊥"}]
+            [A ::= · T A B, {"⊥"}]
+            [A ::= · T A T T, {"⊥"}]
+            [B ::= · T T T, {T}]
+        Actions
+            T : ShiftPrefix 1
+        Gotos
+            A : 2
+            B : 3
+    State 1 [1.0]
+        Kernel
+            [A ::= T · A B, {"⊥"}]
+            [A ::= T · A T T, {"⊥"}]
+            [B ::= T · T T, {T}]
+        Added
+            [A ::= · B T T, {T}]
+            [A ::= · T A B, {T}]
+            [A ::= · T A T T, {T}]
+            [B ::= · T T T, {T}]
+        Actions
+            T : ShiftPrefix 4
+        Gotos
+            A : 5
+            B : 6
+    State 2 [2.0]
+        Kernel
+            [A' ::= A · "⊥", {"ε"}]
+        Actions
+            "⊥" : ShiftPrefix 7
+    State 3 [3.0]
+        Kernel
+            [A ::= B · T T, {"⊥"}]
+        Actions
+            T : ShiftPrefix 8
+    State 4 [4.0]
+        Kernel
+            [A ::= T · A B, {T}]
+            [A ::= T · A T T, {T}]
+            [B ::= T · T T, {T}]
+            [B ::= T T · T, {T}]
+        Added
+            [A ::= · B T T, {T}]
+            [A ::= · T A B, {T}]
+            [A ::= · T A T T, {T}]
+            [B ::= · T T T, {T}]
+        Actions
+            T : ShiftPrefix 9
+        Gotos
+            A : 10
+            B : 6
+    State 5 [5.0]
+        Kernel
+            [A ::= T A · B, {"⊥"}]
+            [A ::= T A · T T, {"⊥"}]
+        Added
+            [B ::= · T T T, {"⊥"}]
+        Actions
+            T : ShiftPrefix 11
+        Gotos
+            B : 12
+    State 6 [3.1]
+        Kernel
+            [A ::= B · T T, {T}]
+        Actions
+            T : ShiftPrefix 13
+    State 7 [6.0]
+        Kernel
+            [A' ::= A "⊥" ·, {"ε"}]
+        Actions
+            "ε" : Reduce A' ::= A "⊥"
+    State 8 [7.0]
+        Kernel
+            [A ::= B T · T, {"⊥"}]
+        Actions
+            T : ShiftAccept 14
+    State 9 [8.0]
+        Kernel
+            [A ::= T · A B, {T}]
+            [A ::= T · A T T, {T}]
+            [B ::= T · T T, {T}]
+            [B ::= T T · T, {T}]
+            [B ::= T T T ·, {T}]
+        Added
+            [A ::= · B T T, {T}]
+            [A ::= · T A B, {T}]
+            [A ::= · T A T T, {T}]
+            [B ::= · T T T, {T}]
+        Actions
+            T :
+CONFLICT        ShiftPrefix 9
+CONFLICT        Reduce B ::= T T T
+        Gotos
+            A : 10
+            B : 6
+    State 10 [5.1]
+        Kernel
+            [A ::= T A · B, {T}]
+            [A ::= T A · T T, {T}]
+        Added
+            [B ::= · T T T, {T}]
+        Actions
+            T : ShiftPrefix 15
+        Gotos
+            B : 12
+    State 11 [9.0]
+        Kernel
+            [A ::= T A T · T, {"⊥"}]
+            [B ::= T · T T, {"⊥"}]
+        Actions
+            T : ShiftPrefix 16
+    State 12 [10.0]
+        Kernel
+            [A ::= T A B ·, {"⊥", T}]
+        Actions
+CONFLICT    "⊥" : Reduce A ::= T A B
+            T : Reduce A ::= T A B
+    State 13 [7.1]
+        Kernel
+            [A ::= B T · T, {T}]
+        Actions
+            T : ShiftPrefix 14
+    State 14 [11.0]
+        Kernel
+            [A ::= B T T ·, {"⊥", T}]
+        Actions
+CONFLICT    "⊥" : Reduce A ::= B T T
+            T : Reduce A ::= B T T
+    State 15 [9.1]
+        Kernel
+            [A ::= T A T · T, {T}]
+            [B ::= T · T T, {T}]
+        Actions
+            T : ShiftPrefix 17
+    State 16 [12.0]
+        Kernel
+            [A ::= T A T T ·, {"⊥"}]
+            [B ::= T T · T, {"⊥"}]
+        Actions
+CONFLICT    "⊥" : Reduce A ::= T A T T
+            T : ShiftAccept 18
+    State 17 [12.1]
+        Kernel
+            [A ::= T A T T ·, {T}]
+            [B ::= T T · T, {T}]
+        Actions
+            T :
+CONFLICT        ShiftPrefix 18
+CONFLICT        Reduce A ::= T A T T
+    State 18 [13.0]
+        Kernel
+            [B ::= T T T ·, {"⊥", T}]
+        Actions
+CONFLICT    "⊥" : Reduce B ::= T T T
+            T : Reduce B ::= T T T
