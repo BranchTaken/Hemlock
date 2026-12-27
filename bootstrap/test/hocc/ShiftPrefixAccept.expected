@@ -6,10 +6,9 @@ hocc: Generating LR(1) item set closures (workq/total) 0/22
 hocc: Generating 22 LR(1) states
 hocc: Tracing automaton (.+=actions[+gotos])+...+..+...++
 hocc: 0 unreachable states
-hocc: Searching for remergeable states: 3/8
-hocc: Remerging 3 LR(1) states
-hocc: Reindexing 19 LR(1) states
-hocc: 6 unresolvable conflicts in 6 states (4 ⊥, 2 shift-reduce, 0 reduce-reduce)
+hocc: Searching for remergeable states: 0/8
+hocc: 0 remergeable states
+hocc: 3 unresolvable conflicts in 3 states (1 ⊥, 2 shift-reduce, 0 reduce-reduce)
 hocc: Generating text report
 hocc: Generating Hocc report
 hocc: Writing "./hocc/ShiftPrefixAccept.txt"

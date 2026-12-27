@@ -66,46 +66,56 @@ let remergeable_actions states remergeables frontiers spines =
   let index1 = StateNub.index statenub1 in
   let State.{actions=a0; _} = Array.get index0 states in
   let State.{actions=a1; _} = Array.get index1 states in
-  Ordmap.fold2_until ~init:(remergeables, frontiers, Remergeable)
-    ~f:(fun (remergeables, frontiers, _remergeable) kv0_opt kv1_opt ->
-      let remergeables, frontiers, remergeable = match kv0_opt, kv1_opt with
-        | Some (_, action_set0), Some (_, action_set1)
-          -> remergeable_action_sets states remergeables frontiers spines action_set0 action_set1
-        | Some (symbol_index, action_set), None
-        | None, Some (symbol_index, action_set)
-          -> begin
-              (* All states in the mergeable set must either have an empty action set or identical
-               * nonempty action set. Note that these are post-conflict-resolution action sets; were
-               * they pre-conflict-resolution action sets (i.e. conflict resolution to be performed
-               * after remerging), the equivalent remergeability test would require identical
-               * dominant actions (or identical [possibly unresolvable] action sets). *)
-              match reduces_only action_set with
-              | false -> remergeables, frontiers, NotRemergeable spines
-              | true -> begin
-                  let remergeable =
-                    remergeables
-                    |> Remergeables.mergeable_set statenub0
-                    |> Ordset.fold_until ~init:Remergeable
-                      ~f:(fun _remergeable statenub ->
-                        let index = StateNub.index statenub in
-                        let State.{actions; _} = Array.get index states in
-                        match Ordmap.get symbol_index actions with
-                        | None -> Remergeable, false
-                        | Some mergeable_action_set -> begin
-                            match State.ActionSet.equal action_set mergeable_action_set with
-                            | false -> NotRemergeable spines, true
-                            | true -> Remergeable, false
-                          end
-                      )
-                  in
-                  remergeables, frontiers, remergeable
+  (* States with actions only on ⊥ can be merged only with like states. *)
+  let is_pseudo_end_action_set actions = begin
+    Ordmap.mem Symbol.pseudo_end.index actions && Ordmap.length actions = 1L
+  end in
+  match Bool.( = ) (is_pseudo_end_action_set a0) (is_pseudo_end_action_set a1) with
+  | false -> remergeables, frontiers, NotRemergeable spines
+  | true -> begin
+      Ordmap.fold2_until ~init:(remergeables, frontiers, Remergeable)
+        ~f:(fun (remergeables, frontiers, _remergeable) kv0_opt kv1_opt ->
+          let remergeables, frontiers, remergeable = match kv0_opt, kv1_opt with
+            | Some (_, action_set0), Some (_, action_set1) -> begin
+                remergeable_action_sets states remergeables frontiers spines action_set0 action_set1
+              end
+            | Some (symbol_index, action_set), None
+            | None, Some (symbol_index, action_set)
+              -> begin
+                  (* All states in the mergeable set must either have an empty action set or
+                   * identical nonempty action set. Note that these are post-conflict-resolution
+                   * action sets; were they pre-conflict-resolution action sets (i.e. conflict
+                   * resolution to be performed after remerging), the equivalent remergeability test
+                   * would require identical dominant actions (or identical [possibly unresolvable]
+                   * action sets). *)
+                  match reduces_only action_set with
+                  | false -> remergeables, frontiers, NotRemergeable spines
+                  | true -> begin
+                      let remergeable =
+                        remergeables
+                        |> Remergeables.mergeable_set statenub0
+                        |> Ordset.fold_until ~init:Remergeable
+                          ~f:(fun _remergeable statenub ->
+                            let index = StateNub.index statenub in
+                            let State.{actions; _} = Array.get index states in
+                            match Ordmap.get symbol_index actions with
+                            | None -> Remergeable, false
+                            | Some mergeable_action_set -> begin
+                                match State.ActionSet.equal action_set mergeable_action_set with
+                                | false -> NotRemergeable spines, true
+                                | true -> Remergeable, false
+                              end
+                          )
+                      in
+                      remergeables, frontiers, remergeable
+                    end
                 end
-            end
-        | None, None
-          -> not_reached ()
-      in
-      (remergeables, frontiers, remergeable), (not (bool_of_remergeable remergeable))
-    ) a0 a1
+            | None, None
+              -> not_reached ()
+          in
+          (remergeables, frontiers, remergeable), (not (bool_of_remergeable remergeable))
+        ) a0 a1
+    end
 
 let remergeable_gotos states remergeables frontiers spines =
   let remergeable_lacking states remergeables frontiers spines symbol_index goto_index
