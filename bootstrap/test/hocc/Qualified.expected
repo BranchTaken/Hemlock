@@ -1,0 +1,29 @@
+hocc: Parsing "./Qualified.hmh"
+hocc: Generating APLR(1) specification
+hocc: 0 precedences, 6 tokens, 6 non-terminals (1 start), 6 productions
+hocc: LR(1) item set compatibility: lr
+hocc: Generating LR(1) item set closures (workq/total) 0/3
+hocc: Generating 3 LR(1) states
+hocc: Tracing automaton (.+=actions[+gotos])++.+
+hocc: 0 unreachable states
+hocc: Searching for remergeable states: 0/0
+hocc: 0 remergeable states
+hocc: 0 unresolvable conflicts
+hocc: 4 unused tokens:
+hocc:    token U
+hocc:    token V
+hocc:    token W
+hocc:    token X
+hocc: 4 unused non-terminals:
+hocc:    nonterm N
+hocc:    nonterm O
+hocc:    nonterm P
+hocc:    nonterm Q
+hocc: 4 unused productions:
+hocc:    N ::= epsilon
+hocc:    O ::= epsilon
+hocc:    P ::= epsilon
+hocc:    Q ::= epsilon
+hocc: Generating text report
+hocc: Writing "./hocc/Qualified.txt"
+hocc: Writing "./Qualified.hm"

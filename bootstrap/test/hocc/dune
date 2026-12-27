@@ -891,6 +891,22 @@
 
 (rule
  (deps
+  (glob_files Qualified.hmh*)
+  %{bin:hocc})
+ (targets Qualified.out.txt Qualified.hm)
+ (action
+  (with-accepted-exit-codes 0
+   (with-outputs-to Qualified.out (run ./hocc_test %{bin:hocc} Qualified -v -w -txt -hm)))))
+(rule
+ (alias runtest)
+ (action
+  (progn
+   (diff Qualified.expected Qualified.out)
+   (diff Qualified.expected.txt Qualified.out.txt)
+   (diff Qualified.expected.hm Qualified.hm))))
+
+(rule
+ (deps
   (glob_files TokenCoverage.hmh*)
   %{bin:hocc})
  (action
