@@ -317,10 +317,11 @@ hocc
 A typical solution to this challenge is to require the application to signal end of input to the
 CFSM via a dedicated API. However Hocc uses the same approach as Menhir [^fpottier] and instead
 proactively (transitively) reduces when the current symbol unambiguously delimits a valid start
-symbol reduction. Some start symbols may trivially meet the requirements for proactive reduction,
-e.g. for a grammar which incrementally parses a file comprising newline-separated statements, each
-of which is encapsulated by a start symbol. However, many grammars do need to manually incorporate
-an explicit end of input token. The above grammar can be repaired as follows.
+symbol reduction, i.e. the follow set for all relevant kernel items contains only `"⊥"`. Some start
+symbols may trivially meet the requirements for proactive reduction, e.g. for a grammar which
+incrementally parses a file comprising newline-separated statements, each of which is encapsulated
+by a start symbol. However, many grammars do need to manually incorporate an explicit end of input
+token. The above grammar can be repaired as follows.
 
 ```hocc
 # Valid, though right-associative.
@@ -347,6 +348,16 @@ hocc
     start S of Uns.t ::=
       | e:E EOI -> e
 ```
+
+A state containing a single action that reduces on `"⊥"` is reachable only via `ShiftAccept` actions
+(rather than `ShiftPrefix` actions), and transitioning to an accept state before reading more input
+is always sound. In contrast, a state containing additional actions besides a reduce on `"⊥"` is
+treated as ambiguous, and Hocc always refuses to generate parsers for ambiguous grammars. The
+developer must repair the grammar to remove all such ambiguities, usually by first introspecting the
+automaton report (see `-txt` option) to understand the problem. Herein lies a subtle interaction
+with the LALR, PGM, and IELR algorithms: they can confound introspection by introducing additional
+ambiguities during state merging. In contrast, the LR algorithm never merges states, and the APLR
+algorithm explicitly avoids state merges that would introduce additional ambiguities.
 
 ### Precedence
 
