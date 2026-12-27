@@ -108,6 +108,37 @@ let remergeable_actions states remergeables frontiers spines =
     ) a0 a1
 
 let remergeable_gotos states remergeables frontiers spines =
+  let remergeable_lacking states remergeables frontiers spines symbol_index goto_index
+      lacking_statenub = begin
+    let State.{statenub=goto_statenub; _} = Array.get goto_index states in
+    let remergeables, frontiers, remergeable =
+      remergeables
+      |> Remergeables.mergeable_set lacking_statenub
+      |> Ordset.fold_until ~init:(remergeables, frontiers, Remergeable)
+        ~f:(fun (remergeables, frontiers, _remergeable) other_statenub ->
+          let other_index = StateNub.index other_statenub in
+          let State.{gotos; _} = Array.get other_index states in
+          match Ordmap.get symbol_index gotos with
+          | None -> (remergeables, frontiers, Remergeable), false
+          | Some other_goto_index -> begin
+              let State.{statenub=other_goto_statenub; _} =
+                Array.get other_goto_index states in
+              let spines = (goto_statenub, other_goto_statenub) :: spines in
+              let remergeables, frontiers, remergeable =
+                match Remergeables.rel goto_statenub other_goto_statenub remergeables with
+                | Unknown -> begin
+                    let frontiers = spines :: frontiers in
+                    remergeables, frontiers, Remergeable
+                  end
+                | Distinct -> remergeables, frontiers, NotRemergeable spines
+                | Mergeable -> remergeables, frontiers, Remergeable
+              in
+              (remergeables, frontiers, remergeable), true
+            end
+        )
+    in
+    (remergeables, frontiers, remergeable), (not (bool_of_remergeable remergeable))
+  end in
   let statenub0, statenub1 = match spines with
     | [] -> not_reached ()
     | statenub_pair :: _ -> statenub_pair
@@ -137,38 +168,15 @@ let remergeable_gotos states remergeables frontiers spines =
           in
           (remergeables, frontiers, remergeable), (not (bool_of_remergeable remergeable))
         end
-      | Some (symbol_index, index0), None
-      | None, Some (symbol_index, index0) -> begin
-          (* All states in the mergeable set must either lack a goto or be remergeable with the
-           * other gotos. Testing against one other goto suffices due to transitivity. *)
-          let State.{statenub=statenub0; _} = Array.get index0 states in
-          let remergeables, frontiers, remergeable =
-            remergeables
-            |> Remergeables.mergeable_set statenub0
-            |> Ordset.fold_until ~init:(remergeables, frontiers, Remergeable)
-              ~f:(fun (remergeables, frontiers, _remergeable) statenub ->
-                let index = StateNub.index statenub in
-                let State.{gotos; _} = Array.get index states in
-                match Ordmap.get symbol_index gotos with
-                | None -> (remergeables, frontiers, Remergeable), false
-                | Some index1 -> begin
-                    let State.{statenub=statenub1; _} = Array.get index1 states in
-                    let spines = (statenub0, statenub1) :: spines in
-                    let remergeables, frontiers, remergeable =
-                      match Remergeables.rel statenub0 statenub1 remergeables with
-                      | Unknown -> begin
-                          let frontiers = spines :: frontiers in
-                          remergeables, frontiers, Remergeable
-                        end
-                      | Distinct -> remergeables, frontiers, NotRemergeable spines
-                      | Mergeable -> remergeables, frontiers, Remergeable
-                    in
-                    (remergeables, frontiers, remergeable), true
-                  end
-              )
-          in
-          (remergeables, frontiers, remergeable), (not (bool_of_remergeable remergeable))
-        end
+      (* Only one of the states has a goto for this symbol. The state lacking a goto may be part
+       * of a remergeable state set for which another state *does* have a goto for this symbol,
+       * in which case the two goto states must be remergeable. Note that due to transitivity,
+       * if the two gotos are remergeable, the same is transitively true for any other state in
+       * the remergeable state set. *)
+      | Some (symbol_index, goto_index), None ->
+        remergeable_lacking states remergeables frontiers spines symbol_index goto_index statenub1
+      | None, Some (symbol_index, goto_index) ->
+        remergeable_lacking states remergeables frontiers spines symbol_index goto_index statenub0
       | None, None -> not_reached ()
     ) g0 g1
 
