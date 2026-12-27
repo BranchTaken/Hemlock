@@ -161,8 +161,8 @@ let precs_init io hmh =
 let rec qualify_symbol_type symbol_type_qualifier symbol_type =
   match symbol_type_qualifier with
   | Parse.SymbolTypeQualifier {cident=CIDENT {token=cident}; symbol_type_qualifier_tl; _} -> begin
-      qualify_symbol_type symbol_type_qualifier_tl
-        (SymbolType.qualify (string_of_token cident) symbol_type)
+      qualify_symbol_type symbol_type_qualifier_tl symbol_type
+      |> SymbolType.qualify (string_of_token cident)
     end
   | SymbolTypeQualifierEpsilon -> symbol_type
 

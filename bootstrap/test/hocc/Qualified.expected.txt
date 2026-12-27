@@ -1,0 +1,72 @@
+Qualified grammar
+
+Tokens
+    token EPSILON "ε"
+        First: {"ε"}
+        Follow: {}
+    token PSEUDO_END "⊥"
+        First: {"⊥"}
+        Follow: {"ε"}
+    token U of uns
+        First: {U}
+        Follow: {}
+    token V of Zint.t
+        First: {V}
+        Follow: {}
+    token W of String.C.Slice.t
+        First: {W}
+        Follow: {}
+    token X of X.t
+        First: {X}
+        Follow: {}
+Non-terminals
+    nonterm N of uns
+        First: {"ε"}
+        Follow: {}
+        Productions
+            N ::= epsilon
+    nonterm O of Zint.t
+        First: {"ε"}
+        Follow: {}
+        Productions
+            O ::= epsilon
+    nonterm P of String.C.Slice.t
+        First: {"ε"}
+        Follow: {}
+        Productions
+            P ::= epsilon
+    nonterm Q of X.t
+        First: {"ε"}
+        Follow: {}
+        Productions
+            Q ::= epsilon
+    start S
+        First: {"ε"}
+        Follow: {"⊥"}
+        Productions
+            S ::= epsilon
+    start S'
+        First: {"⊥"}
+        Follow: {"ε"}
+        Productions
+            S' ::= S "⊥"
+APLR(1) States
+    State 0 [0.0]
+        Kernel
+            [S' ::= · S "⊥", {"ε"}]
+        Added
+            [S ::= ·, {"⊥"}]
+        Actions
+            "⊥" : Reduce S ::= epsilon
+        Gotos
+            S : 1
+    State 1 [1.0]
+        Kernel
+            [S' ::= S · "⊥", {"ε"}]
+        Actions
+            "⊥" : ShiftPrefix 2
+    State 2 [2.0]
+        Kernel
+            [S' ::= S "⊥" ·, {"ε"}]
+        Actions
+            "ε" : Reduce S' ::= S "⊥"

@@ -1,0 +1,12 @@
+hocc
+    token U of uns 0
+    token V of Zint.t Zint.zero
+    token W of String.C.Slice.t (String.Slice.of_string "")
+    token X of X.t (prec)
+
+    nonterm N of uns ::= epsilon -> .
+    nonterm O of Zint.t ::= epsilon -> .
+    nonterm P of String.C.Slice.t ::= epsilon -> .
+    nonterm Q of X.t ::= epsilon -> .
+
+    start S ::= epsilon
