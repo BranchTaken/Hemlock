@@ -1,0 +1,8 @@
+hocc
+    token T
+    start A ::=
+      | B T T
+      | T A B
+      | T A T T
+    nonterm B ::=
+      | T T T

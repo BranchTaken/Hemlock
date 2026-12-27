@@ -891,6 +891,22 @@
 
 (rule
  (deps
+  (glob_files ShiftPrefixAccept.hmh*)
+  %{bin:hocc})
+ (targets ShiftPrefixAccept.out.txt ShiftPrefixAccept.out.hmh)
+ (action
+  (with-accepted-exit-codes 0
+   (with-outputs-to ShiftPrefixAccept.out (run ./hocc_test %{bin:hocc} ShiftPrefixAccept -v -w -txt -hmh)))))
+(rule
+ (alias runtest)
+ (action
+  (progn
+   (diff ShiftPrefixAccept.expected ShiftPrefixAccept.out)
+   (diff ShiftPrefixAccept.expected.txt ShiftPrefixAccept.out.txt)
+   (diff ShiftPrefixAccept.expected.hmh ShiftPrefixAccept.out.hmh))))
+
+(rule
+ (deps
   (glob_files Qualified.hmh*)
   %{bin:hocc})
  (targets Qualified.out.txt Qualified.hm)
