@@ -427,7 +427,7 @@ hm_basis_intw_ucmp(value a_a, value a_b) {
 }
 
 static value
-binary_op_pad(bool signed_, bool pad, size_t (*rnw_of_anw_bnw)(size_t, size_t),
+binary_op_pad_extend(bool signed_, bool pad, bool extend, size_t (*rnw_of_anw_bnw)(size_t, size_t),
   void (*op)(const hm_word_t *, size_t, const hm_word_t *, size_t, hm_word_t *, size_t), value a_a,
   value a_b, value a_min_rnw, value a_max_rnw) {
     size_t anw = oarray_length(a_a);
@@ -436,6 +436,9 @@ binary_op_pad(bool signed_, bool pad, size_t (*rnw_of_anw_bnw)(size_t, size_t),
         anw = bnw = zu_max(anw, bnw);
     }
     size_t rnw = rnw_of_anw_bnw(anw, bnw);
+    if (extend) {
+        anw = bnw = rnw;
+    }
     size_t min_rnw = Int64_val(a_min_rnw);
     size_t max_rnw = zu_min(rnw, Int64_val(a_max_rnw));
 
@@ -447,10 +450,27 @@ binary_op_pad(bool signed_, bool pad, size_t (*rnw_of_anw_bnw)(size_t, size_t),
 }
 
 static value
+binary_op_pad(bool signed_, bool pad, size_t (*rnw_of_anw_bnw)(size_t, size_t),
+  void (*op)(const hm_word_t *, size_t, const hm_word_t *, size_t, hm_word_t *, size_t), value a_a,
+  value a_b, value a_min_rnw, value a_max_rnw) {
+    return binary_op_pad_extend(signed_, pad, false, rnw_of_anw_bnw, op, a_a, a_b, a_min_rnw,
+      a_max_rnw);
+}
+
+static value
+binary_op_extend(bool signed_, bool extend, size_t (*rnw_of_anw_bnw)(size_t, size_t),
+  void (*op)(const hm_word_t *, size_t, const hm_word_t *, size_t, hm_word_t *, size_t), value a_a,
+  value a_b, value a_min_rnw, value a_max_rnw) {
+    return binary_op_pad_extend(signed_, false, extend, rnw_of_anw_bnw, op, a_a, a_b, a_min_rnw,
+      a_max_rnw);
+}
+
+static value
 binary_op(bool signed_, size_t (*rnw_of_anw_bnw)(size_t, size_t),
   void (*op)(const hm_word_t *, size_t, const hm_word_t *, size_t, hm_word_t *, size_t), value a_a,
   value a_b, value a_min_rnw, value a_max_rnw) {
-    return binary_op_pad(signed_, false, rnw_of_anw_bnw, op, a_a, a_b, a_min_rnw, a_max_rnw);
+    return binary_op_pad_extend(signed_, false, false, rnw_of_anw_bnw, op, a_a, a_b, a_min_rnw,
+      a_max_rnw);
 }
 
 static value
@@ -1006,7 +1026,8 @@ z_mul_rnw(size_t anw, size_t bnw) {
 
 static value
 nz_mul(bool signed_, value a_a, value a_b, value a_min_rnw, value a_max_rnw) {
-    return binary_op(signed_, signed_ ? z_mul_rnw : n_mul_rnw, mul, a_a, a_b, a_min_rnw, a_max_rnw);
+    return binary_op_extend(signed_, signed_, signed_ ? z_mul_rnw : n_mul_rnw, mul, a_a, a_b,
+      a_min_rnw, a_max_rnw);
 }
 
 // val intw_umul: int array -> int array -> uns -> uns -> int64 array
