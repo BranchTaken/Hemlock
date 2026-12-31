@@ -1,0 +1,279 @@
+bit_sl ~shift:0 0x0 -> 0x0
+bit_sl ~shift:1 0x0 -> 0x0
+bit_sl ~shift:2 0x0 -> 0x0
+bit_sl ~shift:63 0x0 -> 0x0
+bit_sl ~shift:64 0x0 -> 0x0
+bit_sl ~shift:65 0x0 -> 0x0
+bit_sl ~shift:127 0x0 -> 0x0
+bit_sl ~shift:128 0x0 -> 0x0
+bit_sl ~shift:129 0x0 -> 0x0
+
+bit_sl ~shift:0 0x1 -> 0x1
+bit_sl ~shift:1 0x1 -> 0x2
+bit_sl ~shift:2 0x1 -> 0x4
+bit_sl ~shift:63 0x1 -> 0x8000_0000_0000_0000
+bit_sl ~shift:64 0x1 -> 0x1_0000_0000_0000_0000
+bit_sl ~shift:65 0x1 -> 0x2_0000_0000_0000_0000
+bit_sl ~shift:127 0x1 -> 0x8000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:128 0x1 -> 0x1_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:129 0x1 -> 0x2_0000_0000_0000_0000_0000_0000_0000_0000
+
+bit_sl ~shift:0 0x2 -> 0x2
+bit_sl ~shift:1 0x2 -> 0x4
+bit_sl ~shift:2 0x2 -> 0x8
+bit_sl ~shift:63 0x2 -> 0x1_0000_0000_0000_0000
+bit_sl ~shift:64 0x2 -> 0x2_0000_0000_0000_0000
+bit_sl ~shift:65 0x2 -> 0x4_0000_0000_0000_0000
+bit_sl ~shift:127 0x2 -> 0x1_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:128 0x2 -> 0x2_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:129 0x2 -> 0x4_0000_0000_0000_0000_0000_0000_0000_0000
+
+bit_sl ~shift:0 0x3 -> 0x3
+bit_sl ~shift:1 0x3 -> 0x6
+bit_sl ~shift:2 0x3 -> 0xc
+bit_sl ~shift:63 0x3 -> 0x1_8000_0000_0000_0000
+bit_sl ~shift:64 0x3 -> 0x3_0000_0000_0000_0000
+bit_sl ~shift:65 0x3 -> 0x6_0000_0000_0000_0000
+bit_sl ~shift:127 0x3 -> 0x1_8000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:128 0x3 -> 0x3_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:129 0x3 -> 0x6_0000_0000_0000_0000_0000_0000_0000_0000
+
+bit_sl ~shift:0 0x7fff_0000_0000_ffff -> 0x7fff_0000_0000_ffff
+bit_sl ~shift:1 0x7fff_0000_0000_ffff -> 0xfffe_0000_0001_fffe
+bit_sl ~shift:2 0x7fff_0000_0000_ffff -> 0x1_fffc_0000_0003_fffc
+bit_sl ~shift:63 0x7fff_0000_0000_ffff -> 0x3fff_8000_0000_7fff_8000_0000_0000_0000
+bit_sl ~shift:64 0x7fff_0000_0000_ffff -> 0x7fff_0000_0000_ffff_0000_0000_0000_0000
+bit_sl ~shift:65 0x7fff_0000_0000_ffff -> 0xfffe_0000_0001_fffe_0000_0000_0000_0000
+bit_sl ~shift:127 0x7fff_0000_0000_ffff -> 0x3fff_8000_0000_7fff_8000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:128 0x7fff_0000_0000_ffff -> 0x7fff_0000_0000_ffff_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:129 0x7fff_0000_0000_ffff -> 0xfffe_0000_0001_fffe_0000_0000_0000_0000_0000_0000_0000_0000
+
+bit_sl ~shift:0 0xffff_0000_0000_ffff -> 0xffff_0000_0000_ffff
+bit_sl ~shift:1 0xffff_0000_0000_ffff -> 0x1_fffe_0000_0001_fffe
+bit_sl ~shift:2 0xffff_0000_0000_ffff -> 0x3_fffc_0000_0003_fffc
+bit_sl ~shift:63 0xffff_0000_0000_ffff -> 0x7fff_8000_0000_7fff_8000_0000_0000_0000
+bit_sl ~shift:64 0xffff_0000_0000_ffff -> 0xffff_0000_0000_ffff_0000_0000_0000_0000
+bit_sl ~shift:65 0xffff_0000_0000_ffff -> 0x1_fffe_0000_0001_fffe_0000_0000_0000_0000
+bit_sl ~shift:127 0xffff_0000_0000_ffff -> 0x7fff_8000_0000_7fff_8000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:128 0xffff_0000_0000_ffff -> 0xffff_0000_0000_ffff_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:129 0xffff_0000_0000_ffff -> 0x1_fffe_0000_0001_fffe_0000_0000_0000_0000_0000_0000_0000_0000
+
+bit_sl ~shift:0 0x1_ffff_0000_0000_ffff -> 0x1_ffff_0000_0000_ffff
+bit_sl ~shift:1 0x1_ffff_0000_0000_ffff -> 0x3_fffe_0000_0001_fffe
+bit_sl ~shift:2 0x1_ffff_0000_0000_ffff -> 0x7_fffc_0000_0003_fffc
+bit_sl ~shift:63 0x1_ffff_0000_0000_ffff -> 0xffff_8000_0000_7fff_8000_0000_0000_0000
+bit_sl ~shift:64 0x1_ffff_0000_0000_ffff -> 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000
+bit_sl ~shift:65 0x1_ffff_0000_0000_ffff -> 0x3_fffe_0000_0001_fffe_0000_0000_0000_0000
+bit_sl ~shift:127 0x1_ffff_0000_0000_ffff -> 0xffff_8000_0000_7fff_8000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:128 0x1_ffff_0000_0000_ffff -> 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:129 0x1_ffff_0000_0000_ffff -> 0x3_fffe_0000_0001_fffe_0000_0000_0000_0000_0000_0000_0000_0000
+
+bit_sl ~shift:0 0x2_ffff_0000_0000_ffff -> 0x2_ffff_0000_0000_ffff
+bit_sl ~shift:1 0x2_ffff_0000_0000_ffff -> 0x5_fffe_0000_0001_fffe
+bit_sl ~shift:2 0x2_ffff_0000_0000_ffff -> 0xb_fffc_0000_0003_fffc
+bit_sl ~shift:63 0x2_ffff_0000_0000_ffff -> 0x1_7fff_8000_0000_7fff_8000_0000_0000_0000
+bit_sl ~shift:64 0x2_ffff_0000_0000_ffff -> 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000
+bit_sl ~shift:65 0x2_ffff_0000_0000_ffff -> 0x5_fffe_0000_0001_fffe_0000_0000_0000_0000
+bit_sl ~shift:127 0x2_ffff_0000_0000_ffff -> 0x1_7fff_8000_0000_7fff_8000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:128 0x2_ffff_0000_0000_ffff -> 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:129 0x2_ffff_0000_0000_ffff -> 0x5_fffe_0000_0001_fffe_0000_0000_0000_0000_0000_0000_0000_0000
+
+bit_sl ~shift:0 0x3_ffff_0000_0000_ffff -> 0x3_ffff_0000_0000_ffff
+bit_sl ~shift:1 0x3_ffff_0000_0000_ffff -> 0x7_fffe_0000_0001_fffe
+bit_sl ~shift:2 0x3_ffff_0000_0000_ffff -> 0xf_fffc_0000_0003_fffc
+bit_sl ~shift:63 0x3_ffff_0000_0000_ffff -> 0x1_ffff_8000_0000_7fff_8000_0000_0000_0000
+bit_sl ~shift:64 0x3_ffff_0000_0000_ffff -> 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000
+bit_sl ~shift:65 0x3_ffff_0000_0000_ffff -> 0x7_fffe_0000_0001_fffe_0000_0000_0000_0000
+bit_sl ~shift:127 0x3_ffff_0000_0000_ffff -> 0x1_ffff_8000_0000_7fff_8000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:128 0x3_ffff_0000_0000_ffff -> 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:129 0x3_ffff_0000_0000_ffff -> 0x7_fffe_0000_0001_fffe_0000_0000_0000_0000_0000_0000_0000_0000
+
+bit_sl ~shift:0 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0x7fff_0000_0000_ffff_0000_0000_0000_0000
+bit_sl ~shift:1 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0xfffe_0000_0001_fffe_0000_0000_0000_0000
+bit_sl ~shift:2 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_fffc_0000_0003_fffc_0000_0000_0000_0000
+bit_sl ~shift:63 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0x3fff_8000_0000_7fff_8000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:64 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0x7fff_0000_0000_ffff_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:65 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0xfffe_0000_0001_fffe_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:127 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0x3fff_8000_0000_7fff_8000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:128 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0x7fff_0000_0000_ffff_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:129 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0xfffe_0000_0001_fffe_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000
+
+bit_sl ~shift:0 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0xffff_0000_0000_ffff_0000_0000_0000_0000
+bit_sl ~shift:1 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_fffe_0000_0001_fffe_0000_0000_0000_0000
+bit_sl ~shift:2 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x3_fffc_0000_0003_fffc_0000_0000_0000_0000
+bit_sl ~shift:63 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x7fff_8000_0000_7fff_8000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:64 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0xffff_0000_0000_ffff_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:65 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_fffe_0000_0001_fffe_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:127 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x7fff_8000_0000_7fff_8000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:128 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0xffff_0000_0000_ffff_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:129 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_fffe_0000_0001_fffe_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000
+
+bit_sl ~shift:0 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000
+bit_sl ~shift:1 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x3_fffe_0000_0001_fffe_0000_0000_0000_0000
+bit_sl ~shift:2 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x7_fffc_0000_0003_fffc_0000_0000_0000_0000
+bit_sl ~shift:63 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0xffff_8000_0000_7fff_8000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:64 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:65 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x3_fffe_0000_0001_fffe_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:127 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0xffff_8000_0000_7fff_8000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:128 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:129 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x3_fffe_0000_0001_fffe_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000
+
+bit_sl ~shift:0 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000
+bit_sl ~shift:1 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x5_fffe_0000_0001_fffe_0000_0000_0000_0000
+bit_sl ~shift:2 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0xb_fffc_0000_0003_fffc_0000_0000_0000_0000
+bit_sl ~shift:63 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_7fff_8000_0000_7fff_8000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:64 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:65 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x5_fffe_0000_0001_fffe_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:127 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_7fff_8000_0000_7fff_8000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:128 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:129 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x5_fffe_0000_0001_fffe_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000
+
+bit_sl ~shift:0 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000
+bit_sl ~shift:1 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x7_fffe_0000_0001_fffe_0000_0000_0000_0000
+bit_sl ~shift:2 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0xf_fffc_0000_0003_fffc_0000_0000_0000_0000
+bit_sl ~shift:63 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_ffff_8000_0000_7fff_8000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:64 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:65 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x7_fffe_0000_0001_fffe_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:127 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_ffff_8000_0000_7fff_8000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:128 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000
+bit_sl ~shift:129 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x7_fffe_0000_0001_fffe_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000
+
+bit_sr ~shift:0 0x0 -> 0x0
+bit_sr ~shift:1 0x0 -> 0x0
+bit_sr ~shift:2 0x0 -> 0x0
+bit_sr ~shift:63 0x0 -> 0x0
+bit_sr ~shift:64 0x0 -> 0x0
+bit_sr ~shift:65 0x0 -> 0x0
+bit_sr ~shift:127 0x0 -> 0x0
+bit_sr ~shift:128 0x0 -> 0x0
+bit_sr ~shift:129 0x0 -> 0x0
+
+bit_sr ~shift:0 0x1 -> 0x1
+bit_sr ~shift:1 0x1 -> 0x0
+bit_sr ~shift:2 0x1 -> 0x0
+bit_sr ~shift:63 0x1 -> 0x0
+bit_sr ~shift:64 0x1 -> 0x0
+bit_sr ~shift:65 0x1 -> 0x0
+bit_sr ~shift:127 0x1 -> 0x0
+bit_sr ~shift:128 0x1 -> 0x0
+bit_sr ~shift:129 0x1 -> 0x0
+
+bit_sr ~shift:0 0x2 -> 0x2
+bit_sr ~shift:1 0x2 -> 0x1
+bit_sr ~shift:2 0x2 -> 0x0
+bit_sr ~shift:63 0x2 -> 0x0
+bit_sr ~shift:64 0x2 -> 0x0
+bit_sr ~shift:65 0x2 -> 0x0
+bit_sr ~shift:127 0x2 -> 0x0
+bit_sr ~shift:128 0x2 -> 0x0
+bit_sr ~shift:129 0x2 -> 0x0
+
+bit_sr ~shift:0 0x3 -> 0x3
+bit_sr ~shift:1 0x3 -> 0x1
+bit_sr ~shift:2 0x3 -> 0x0
+bit_sr ~shift:63 0x3 -> 0x0
+bit_sr ~shift:64 0x3 -> 0x0
+bit_sr ~shift:65 0x3 -> 0x0
+bit_sr ~shift:127 0x3 -> 0x0
+bit_sr ~shift:128 0x3 -> 0x0
+bit_sr ~shift:129 0x3 -> 0x0
+
+bit_sr ~shift:0 0x7fff_0000_0000_ffff -> 0x7fff_0000_0000_ffff
+bit_sr ~shift:1 0x7fff_0000_0000_ffff -> 0x3fff_8000_0000_7fff
+bit_sr ~shift:2 0x7fff_0000_0000_ffff -> 0x1fff_c000_0000_3fff
+bit_sr ~shift:63 0x7fff_0000_0000_ffff -> 0x0
+bit_sr ~shift:64 0x7fff_0000_0000_ffff -> 0x0
+bit_sr ~shift:65 0x7fff_0000_0000_ffff -> 0x0
+bit_sr ~shift:127 0x7fff_0000_0000_ffff -> 0x0
+bit_sr ~shift:128 0x7fff_0000_0000_ffff -> 0x0
+bit_sr ~shift:129 0x7fff_0000_0000_ffff -> 0x0
+
+bit_sr ~shift:0 0xffff_0000_0000_ffff -> 0xffff_0000_0000_ffff
+bit_sr ~shift:1 0xffff_0000_0000_ffff -> 0x7fff_8000_0000_7fff
+bit_sr ~shift:2 0xffff_0000_0000_ffff -> 0x3fff_c000_0000_3fff
+bit_sr ~shift:63 0xffff_0000_0000_ffff -> 0x1
+bit_sr ~shift:64 0xffff_0000_0000_ffff -> 0x0
+bit_sr ~shift:65 0xffff_0000_0000_ffff -> 0x0
+bit_sr ~shift:127 0xffff_0000_0000_ffff -> 0x0
+bit_sr ~shift:128 0xffff_0000_0000_ffff -> 0x0
+bit_sr ~shift:129 0xffff_0000_0000_ffff -> 0x0
+
+bit_sr ~shift:0 0x1_ffff_0000_0000_ffff -> 0x1_ffff_0000_0000_ffff
+bit_sr ~shift:1 0x1_ffff_0000_0000_ffff -> 0xffff_8000_0000_7fff
+bit_sr ~shift:2 0x1_ffff_0000_0000_ffff -> 0x7fff_c000_0000_3fff
+bit_sr ~shift:63 0x1_ffff_0000_0000_ffff -> 0x3
+bit_sr ~shift:64 0x1_ffff_0000_0000_ffff -> 0x1
+bit_sr ~shift:65 0x1_ffff_0000_0000_ffff -> 0x0
+bit_sr ~shift:127 0x1_ffff_0000_0000_ffff -> 0x0
+bit_sr ~shift:128 0x1_ffff_0000_0000_ffff -> 0x0
+bit_sr ~shift:129 0x1_ffff_0000_0000_ffff -> 0x0
+
+bit_sr ~shift:0 0x2_ffff_0000_0000_ffff -> 0x2_ffff_0000_0000_ffff
+bit_sr ~shift:1 0x2_ffff_0000_0000_ffff -> 0x1_7fff_8000_0000_7fff
+bit_sr ~shift:2 0x2_ffff_0000_0000_ffff -> 0xbfff_c000_0000_3fff
+bit_sr ~shift:63 0x2_ffff_0000_0000_ffff -> 0x5
+bit_sr ~shift:64 0x2_ffff_0000_0000_ffff -> 0x2
+bit_sr ~shift:65 0x2_ffff_0000_0000_ffff -> 0x1
+bit_sr ~shift:127 0x2_ffff_0000_0000_ffff -> 0x0
+bit_sr ~shift:128 0x2_ffff_0000_0000_ffff -> 0x0
+bit_sr ~shift:129 0x2_ffff_0000_0000_ffff -> 0x0
+
+bit_sr ~shift:0 0x3_ffff_0000_0000_ffff -> 0x3_ffff_0000_0000_ffff
+bit_sr ~shift:1 0x3_ffff_0000_0000_ffff -> 0x1_ffff_8000_0000_7fff
+bit_sr ~shift:2 0x3_ffff_0000_0000_ffff -> 0xffff_c000_0000_3fff
+bit_sr ~shift:63 0x3_ffff_0000_0000_ffff -> 0x7
+bit_sr ~shift:64 0x3_ffff_0000_0000_ffff -> 0x3
+bit_sr ~shift:65 0x3_ffff_0000_0000_ffff -> 0x1
+bit_sr ~shift:127 0x3_ffff_0000_0000_ffff -> 0x0
+bit_sr ~shift:128 0x3_ffff_0000_0000_ffff -> 0x0
+bit_sr ~shift:129 0x3_ffff_0000_0000_ffff -> 0x0
+
+bit_sr ~shift:0 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0x7fff_0000_0000_ffff_0000_0000_0000_0000
+bit_sr ~shift:1 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0x3fff_8000_0000_7fff_8000_0000_0000_0000
+bit_sr ~shift:2 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1fff_c000_0000_3fff_c000_0000_0000_0000
+bit_sr ~shift:63 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0xfffe_0000_0001_fffe
+bit_sr ~shift:64 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0x7fff_0000_0000_ffff
+bit_sr ~shift:65 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0x3fff_8000_0000_7fff
+bit_sr ~shift:127 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0x0
+bit_sr ~shift:128 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0x0
+bit_sr ~shift:129 0x7fff_0000_0000_ffff_0000_0000_0000_0000 -> 0x0
+
+bit_sr ~shift:0 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0xffff_0000_0000_ffff_0000_0000_0000_0000
+bit_sr ~shift:1 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x7fff_8000_0000_7fff_8000_0000_0000_0000
+bit_sr ~shift:2 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x3fff_c000_0000_3fff_c000_0000_0000_0000
+bit_sr ~shift:63 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_fffe_0000_0001_fffe
+bit_sr ~shift:64 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0xffff_0000_0000_ffff
+bit_sr ~shift:65 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x7fff_8000_0000_7fff
+bit_sr ~shift:127 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1
+bit_sr ~shift:128 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x0
+bit_sr ~shift:129 0xffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x0
+
+bit_sr ~shift:0 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000
+bit_sr ~shift:1 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0xffff_8000_0000_7fff_8000_0000_0000_0000
+bit_sr ~shift:2 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x7fff_c000_0000_3fff_c000_0000_0000_0000
+bit_sr ~shift:63 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x3_fffe_0000_0001_fffe
+bit_sr ~shift:64 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_ffff_0000_0000_ffff
+bit_sr ~shift:65 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0xffff_8000_0000_7fff
+bit_sr ~shift:127 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x3
+bit_sr ~shift:128 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1
+bit_sr ~shift:129 0x1_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x0
+
+bit_sr ~shift:0 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000
+bit_sr ~shift:1 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_7fff_8000_0000_7fff_8000_0000_0000_0000
+bit_sr ~shift:2 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0xbfff_c000_0000_3fff_c000_0000_0000_0000
+bit_sr ~shift:63 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x5_fffe_0000_0001_fffe
+bit_sr ~shift:64 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x2_ffff_0000_0000_ffff
+bit_sr ~shift:65 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_7fff_8000_0000_7fff
+bit_sr ~shift:127 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x5
+bit_sr ~shift:128 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x2
+bit_sr ~shift:129 0x2_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1
+
+bit_sr ~shift:0 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000
+bit_sr ~shift:1 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_ffff_8000_0000_7fff_8000_0000_0000_0000
+bit_sr ~shift:2 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0xffff_c000_0000_3fff_c000_0000_0000_0000
+bit_sr ~shift:63 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x7_fffe_0000_0001_fffe
+bit_sr ~shift:64 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x3_ffff_0000_0000_ffff
+bit_sr ~shift:65 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1_ffff_8000_0000_7fff
+bit_sr ~shift:127 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x7
+bit_sr ~shift:128 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x3
+bit_sr ~shift:129 0x3_ffff_0000_0000_ffff_0000_0000_0000_0000 -> 0x1
