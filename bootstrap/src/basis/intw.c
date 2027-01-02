@@ -1447,6 +1447,13 @@ real_of_parts(bool negative, unsigned exponent, uint64_t mantissa) {
     assert((mantissa & 0xfffffffffffffLU) == mantissa);
     uint64_t sign = negative ? 1 : 0;
     uint64_t biased_exponent = exponent + 1023;
+    if (biased_exponent > 2047) {
+        if (negative) {
+            return caml_copy_double(-INFINITY);
+        } else {
+            return caml_copy_double(INFINITY);
+        }
+    }
     union {
         double f;
         uint64_t bits;

@@ -63,8 +63,15 @@ let test () =
       end
   end in
   let xs = [
+    neg (bit_sl ~shift:1025L one);
+    neg (bit_sl ~shift:1024L one);
+    neg (bit_sl ~shift:1023L one);
+    neg_one;
     zero;
     one;
+    (bit_sl ~shift:1023L one);
+    (bit_sl ~shift:1024L one);
+    (bit_sl ~shift:1025L one);
   ] in
   test_xs xs
 

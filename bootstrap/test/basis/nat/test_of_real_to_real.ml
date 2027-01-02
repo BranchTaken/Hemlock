@@ -65,6 +65,9 @@ let test () =
   let xs = [
     zero;
     one;
+    (bit_sl ~shift:1023L one);
+    (bit_sl ~shift:1024L one);
+    (bit_sl ~shift:1025L one);
   ] in
   test_xs xs
 
