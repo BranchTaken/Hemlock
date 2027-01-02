@@ -19,17 +19,69 @@ let test () =
       end
   in
   let pairs = [
+    (neg_one, neg_one);
+    (neg_one, zero);
+    (neg_one, one);
+    (zero, neg_one);
+    (zero, zero);
+    (zero, one);
+    (one, neg_one);
+    (one, zero);
+    (one, one);
+    (of_string "-1", of_string "-1");
+    (of_string "-1", of_string "0");
+    (of_string "-1", of_string "1");
+    (of_string "0", of_string "-1");
     (of_string "0", of_string "0");
     (of_string "0", of_string "1");
+    (of_string "1", of_string "-1");
     (of_string "1", of_string "0");
-    (of_string "1", of_string
+    (of_string "1", of_string "1");
+
+    (of_string "-1", of_string
+        "0x7fff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff");
+    (of_string "0", of_string
         "0x7fff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff");
     (of_string "1", of_string
+        "0x7fff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff");
+
+    (of_string "-1", of_string
+        "-0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff");
+    (of_string "-1", of_string
         "0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff");
+    (of_string "1", of_string
+        "-0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff");
+    (of_string "1", of_string
+        "0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff");
+
+    (of_string "-0xffff_ffff", of_string "-0xffff_ffff");
+    (of_string "-0xffff_ffff", of_string "0xffff_ffff");
+    (of_string "0xffff_ffff", of_string "-0xffff_ffff");
     (of_string "0xffff_ffff", of_string "0xffff_ffff");
+
+    (of_string "-0xffff_ffff_ffff_ffff", of_string "-0xffff_ffff_ffff_ffff");
+    (of_string "-0xffff_ffff_ffff_ffff", of_string "0xffff_ffff_ffff_ffff");
+    (of_string "0xffff_ffff_ffff_ffff", of_string "-0xffff_ffff_ffff_ffff");
     (of_string "0xffff_ffff_ffff_ffff", of_string "0xffff_ffff_ffff_ffff");
+
+    (of_string "-0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff",
+      of_string "-0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff");
+    (of_string "-0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff",
+      of_string "0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff");
+    (of_string "0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff",
+      of_string "-0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff");
     (of_string "0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff",
       of_string "0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff");
+
+    (of_string "-0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff",
+      of_string
+        "-0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff");
+    (of_string "-0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff",
+      of_string
+        "0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff");
+    (of_string "0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff",
+      of_string
+        "-0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff");
     (of_string "0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff",
       of_string "0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff")
   ] in

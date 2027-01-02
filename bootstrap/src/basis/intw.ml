@@ -573,19 +573,29 @@ module MakeVCommon (T : IVCommon) : SVCommon with type t := T.t = struct
             let accum, mult = decimal s i' len in
             accum + mult * (d_of_c c)
           end
+        | _ -> halt "Malformed string"
+      end in
+      let sign s i len = begin
+        let c, i' = getc s i len in
+        match c with
+        | '0' -> prefix1 s i' len
+        | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' -> begin
+            let accum, mult = decimal s i' len in
+            accum + mult * (d_of_c c)
+          end
         | '+' -> begin
             match T.signed with
-            | true -> let accum, _ = decimal s i' len in accum
+            | true -> prefix0 s i' len
             | false -> halt "Malformed string"
           end
         | '-' -> begin
             match T.signed with
-            | true -> let accum, _ = decimal s i' len in neg accum
+            | true -> neg (prefix0 s i' len)
             | false -> halt "Malformed string"
           end
         | _ -> halt "Malformed string"
       end in
-      prefix0 s 0L (Int64.of_int (Stdlib.String.length s))
+      sign s 0L (Int64.of_int (Stdlib.String.length s))
 
     let to_string ?(sign=Fmt.sign_default) ?(alt=Fmt.alt_default) ?(zpad=Fmt.zpad_default)
       ?(width=Fmt.width_default) ?(radix=Fmt.radix_default) ?(pretty=Fmt.pretty_default) t =

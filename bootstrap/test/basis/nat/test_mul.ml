@@ -19,9 +19,14 @@ let test () =
       end
   in
   let pairs = [
+    (zero, zero);
+    (zero, one);
+    (one, zero);
+    (one, one);
     (of_string "0", of_string "0");
     (of_string "0", of_string "1");
     (of_string "1", of_string "0");
+    (of_string "1", of_string "1");
     (of_string "1", of_string
         "0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff");
     (of_string "0xffff_ffff", of_string "0xffff_ffff");

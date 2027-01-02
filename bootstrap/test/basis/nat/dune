@@ -4,6 +4,7 @@
   test_bit_and_bit_or_bit_xor
   test_bit_not
   test_bit_pop_bit_clz_bit_ctz
+  test_bit_sl_bit_sr
   test_constants
   test_convert_zint
   test_div_mod

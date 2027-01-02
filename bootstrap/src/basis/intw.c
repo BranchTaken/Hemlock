@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stddef.h>
 #include <stdbool.h>
 #include <math.h>
@@ -22,6 +23,18 @@ static const size_t hm_bpw = sizeof(hm_word_t) << 3;
 // Bits per half word.
 static const size_t hm_bphw = sizeof(hm_hword_t) << 3;
 
+static unsigned
+u_min(unsigned a, unsigned b) {
+    return (a < b) ? a : b;
+}
+
+#if 0
+static unsigned
+u_max(unsigned a, unsigned b) {
+    return (a > b) ? a : b;
+}
+#endif
+
 static size_t
 zu_min(size_t a, size_t b) {
     return (a < b) ? a : b;
@@ -30,6 +43,12 @@ zu_min(size_t a, size_t b) {
 static size_t
 zu_max(size_t a, size_t b) {
     return (a > b) ? a : b;
+}
+
+static size_t
+zu_clamp(size_t min, size_t max, size_t a) {
+    assert(min <= max);
+    return zu_max(min, zu_min(max, a));
 }
 
 static size_t
@@ -101,6 +120,13 @@ init_u(hm_word_t u, hm_word_t *r, size_t rnw) {
     }
 }
 
+#if 0
+static void
+init_neg_one(hm_word_t *r, size_t rnw) {
+    init_u(0xffffffffffffffffLU, r, rnw);
+}
+#endif
+
 static void
 init_zero(hm_word_t *r, size_t rnw) {
     init_u(0LU, r, rnw);
@@ -124,6 +150,31 @@ init_i(hm_word_t x, hm_word_t *r, size_t rnw) {
     }
 }
 #endif
+
+static size_t
+min_bitwidth(bool signed_, const hm_word_t *a, size_t anw) {
+    if (signed_ && is_neg(a, anw)) {
+        for (size_t i = anw; i-- > 0;) {
+            if (a[i] != 0xffffffffffffffffLU) {
+                return ((i + 1) * hm_bpw - __builtin_clzl(~a[i]) + 1);
+            }
+        }
+        return 1;
+    } else {
+        for (size_t i = anw; i-- > 0;) {
+            if (a[i] != 0LU) {
+                // Signed positive values must have at least one leading 0 bit.
+                return ((i + 1) * hm_bpw - __builtin_clzl(a[i]) + (signed_ ? 1 : 0));
+            }
+        }
+        return 0;
+    }
+}
+
+static size_t
+min_wordwidth(bool signed_, const hm_word_t *a, size_t anw) {
+    return ((min_bitwidth(signed_, a, anw) + (hm_bpw-1)) / hm_bpw);
+}
 
 static void
 upad_i(const hm_word_t *a, size_t anw, hm_word_t *r, size_t rnw) {
@@ -285,24 +336,7 @@ is_neg_abs(const hm_word_t *a, size_t anw, hm_word_t *r, size_t rnw) {
 static size_t
 trim_trunc(bool signed_, const hm_word_t *a, size_t nw, size_t min_rnw, size_t max_rnw,
   hm_word_t *r) {
-    size_t rnw = nw;
-    if (signed_) {
-        if (rnw > min_rnw && is_neg_one(a, rnw) && is_neg(a, rnw-1)) {
-            do {
-                rnw--;
-            } while (rnw > min_rnw && is_neg_one(a, rnw) && is_neg(a, rnw-1));
-        } else {
-            // Signed positive values must have at least one leading 0 bit.
-            while (rnw > min_rnw && a[rnw-1] == 0LU && !is_neg(a, rnw-1)) {
-                rnw--;
-            }
-        }
-    } else {
-        while (rnw > min_rnw && a[rnw-1] == 0LU) {
-            rnw--;
-        }
-    }
-    rnw = zu_min(rnw, max_rnw);
+    size_t rnw = zu_clamp(min_rnw, max_rnw, min_wordwidth(signed_, a, nw));
     dup(signed_, a, nw, r, rnw);
     return rnw;
 }
@@ -427,7 +461,7 @@ hm_basis_intw_ucmp(value a_a, value a_b) {
 }
 
 static value
-binary_op_pad(bool signed_, bool pad, size_t (*rnw_of_anw_bnw)(size_t, size_t),
+binary_op_pad_extend(bool signed_, bool pad, bool extend, size_t (*rnw_of_anw_bnw)(size_t, size_t),
   void (*op)(const hm_word_t *, size_t, const hm_word_t *, size_t, hm_word_t *, size_t), value a_a,
   value a_b, value a_min_rnw, value a_max_rnw) {
     size_t anw = oarray_length(a_a);
@@ -436,6 +470,9 @@ binary_op_pad(bool signed_, bool pad, size_t (*rnw_of_anw_bnw)(size_t, size_t),
         anw = bnw = zu_max(anw, bnw);
     }
     size_t rnw = rnw_of_anw_bnw(anw, bnw);
+    if (extend) {
+        anw = bnw = rnw;
+    }
     size_t min_rnw = Int64_val(a_min_rnw);
     size_t max_rnw = zu_min(rnw, Int64_val(a_max_rnw));
 
@@ -447,10 +484,27 @@ binary_op_pad(bool signed_, bool pad, size_t (*rnw_of_anw_bnw)(size_t, size_t),
 }
 
 static value
+binary_op_pad(bool signed_, bool pad, size_t (*rnw_of_anw_bnw)(size_t, size_t),
+  void (*op)(const hm_word_t *, size_t, const hm_word_t *, size_t, hm_word_t *, size_t), value a_a,
+  value a_b, value a_min_rnw, value a_max_rnw) {
+    return binary_op_pad_extend(signed_, pad, false, rnw_of_anw_bnw, op, a_a, a_b, a_min_rnw,
+      a_max_rnw);
+}
+
+static value
+binary_op_extend(bool signed_, bool extend, size_t (*rnw_of_anw_bnw)(size_t, size_t),
+  void (*op)(const hm_word_t *, size_t, const hm_word_t *, size_t, hm_word_t *, size_t), value a_a,
+  value a_b, value a_min_rnw, value a_max_rnw) {
+    return binary_op_pad_extend(signed_, false, extend, rnw_of_anw_bnw, op, a_a, a_b, a_min_rnw,
+      a_max_rnw);
+}
+
+static value
 binary_op(bool signed_, size_t (*rnw_of_anw_bnw)(size_t, size_t),
   void (*op)(const hm_word_t *, size_t, const hm_word_t *, size_t, hm_word_t *, size_t), value a_a,
   value a_b, value a_min_rnw, value a_max_rnw) {
-    return binary_op_pad(signed_, false, rnw_of_anw_bnw, op, a_a, a_b, a_min_rnw, a_max_rnw);
+    return binary_op_pad_extend(signed_, false, false, rnw_of_anw_bnw, op, a_a, a_b, a_min_rnw,
+      a_max_rnw);
 }
 
 static value
@@ -469,22 +523,17 @@ unary_op(bool signed_, size_t (*rnw_of_anw)(size_t),
 }
 
 static value
-bit_shift_op(bool signed_, size_t (*rnw_of_shift_anw)(unsigned, size_t),
-  void (*op)(unsigned, const hm_word_t *, size_t, hm_word_t *, size_t), value a_shift, value a_a,
-  value a_min_rnw, value a_max_rnw) {
+bit_shift_op(bool signed_, bool extend, size_t (*rnw_of_extend_shift_anw)(bool, unsigned, size_t),
+  void (*op)(bool, unsigned, const hm_word_t *, size_t, hm_word_t *, size_t), value a_shift,
+  value a_a, value a_min_rnw, value a_max_rnw) {
     unsigned shift = Int64_val(a_shift);
     size_t anw = oarray_length(a_a);
     size_t min_rnw = Int64_val(a_min_rnw);
     size_t max_rnw = Int64_val(a_max_rnw);
-    if (min_rnw == max_rnw) {
-        assert(anw == min_rnw);
-        size_t nbits = anw * hm_bpw;
-        shift %= nbits;
-    }
-    size_t rnw = zu_min(rnw_of_shift_anw(shift, anw), max_rnw);
+    size_t rnw = zu_min(rnw_of_extend_shift_anw(extend, shift, anw), max_rnw);
 
     hm_word_t a[anw]; uarray_of_cbs(signed_, a_a, a, anw);
-    hm_word_t r[rnw]; if (rnw != 0) op(shift, a, anw, r, rnw);
+    hm_word_t r[rnw]; if (rnw != 0) op(extend, shift, a, anw, r, rnw);
 
     return oarray_of_uarray(signed_, r, rnw, min_rnw, max_rnw);
 }
@@ -640,7 +689,9 @@ hm_basis_intw_i_bit_not(value a_a, value a_min_rnw, value a_max_rnw) {
 }
 
 static void
-bit_sl(unsigned shift, const hm_word_t *a, size_t anw, hm_word_t *r, size_t rnw) {
+bit_sl(bool signed_, bool extend, unsigned shift, const hm_word_t *a, size_t anw, hm_word_t *r,
+  size_t rnw) {
+    shift = extend ? shift : shift % (anw * hm_bpw);
     size_t word_shift = shift / hm_bpw;
     size_t subword_shift = shift % hm_bpw;
     size_t upper_shift = subword_shift;
@@ -654,55 +705,98 @@ bit_sl(unsigned shift, const hm_word_t *a, size_t anw, hm_word_t *r, size_t rnw)
         r[i] = 0LU;
     }
 
-    size_t limit = zu_min(rnw, anw + word_shift);
+    hm_word_t msw = (signed_ && extend && is_neg(a, anw)) ? 0xffffffffffffffffLU : 0LU;
+    size_t rlimit = zu_min(rnw, anw + word_shift);
     if (subword_shift == 0) {
-        for (size_t i = word_shift; i < limit; i++) {
+        size_t i;
+        for (i = word_shift; i < rlimit && i - word_shift < anw; i++) {
             r[i] = a[i - word_shift];
         }
-        for (size_t i = limit; i < rnw; i++) {
-            r[i] = 0LU;
+        for (; i < rnw; i++) {
+            r[i] = msw;
         }
     } else {
-        // Lower subword is zeros.
-        r[word_shift] = hm_word_sl(a[0], upper_shift);
+        size_t i = word_shift;
+        size_t upper = i - word_shift;
+        if (i < rnw && upper < anw) {
+            // Lower subword is zeros.
+            r[i] = hm_word_sl(a[upper], upper_shift);
+        } else {
+            // Upper and lower subwords are zeros.
+            r[i] = 0L;
+        }
 
-        for (size_t i = word_shift + 1; i < limit; i++) {
+        for (i++; i < rlimit; i++) {
             size_t upper = i - word_shift;
             size_t lower = upper - 1;
             r[i] = hm_word_sl(a[upper], upper_shift) | hm_word_usr(a[lower], lower_shift);
         }
-        if (limit < rnw) {
-            // Upper subword is zeros.
-            r[limit] = hm_word_usr(a[limit - word_shift - 1], lower_shift);
 
-            for (size_t i = limit + 1; i < rnw; i++) {
-                r[i] = 0LU;
+        if (rlimit < rnw) {
+            size_t upper = i - word_shift;
+            size_t lower = upper - 1;
+            hm_word_t upper_subword = (signed_ && is_neg(a, anw))
+              ? hm_word_sl(0xffffffffffffffffLU, upper_shift) : 0L;
+            r[i] = upper_subword | hm_word_usr(a[lower], lower_shift);
+
+            for (i++; i < rnw; i++) {
+                r[i] = msw;
             }
         }
     }
 }
 
+static void
+bit_usl_extend(bool extend, unsigned shift, const hm_word_t *a, size_t anw, hm_word_t *r,
+  size_t rnw) {
+    bit_sl(false, extend, shift, a, anw, r, rnw);
+}
+
+static void
+bit_usl(unsigned shift, const hm_word_t *a, size_t anw, hm_word_t *r, size_t rnw) {
+    bit_sl(false, false, shift, a, anw, r, rnw);
+}
+
+static void
+bit_ssl_extend(bool extend, unsigned shift, const hm_word_t *a, size_t anw, hm_word_t *r,
+  size_t rnw) {
+    bit_sl(true, extend, shift, a, anw, r, rnw);
+}
+
+static void
+bit_ssl(unsigned shift, const hm_word_t *a, size_t anw, hm_word_t *r, size_t rnw) {
+    bit_sl(true, false, shift, a, anw, r, rnw);
+}
+
 static size_t
-bit_sl_rnw(unsigned shift, size_t anw) {
-    return ((shift + hm_bpw - 1) / hm_bpw) + anw;
+bit_sl_rnw(bool extend, unsigned shift, size_t anw) {
+    if (extend) {
+        return ((shift + hm_bpw - 1) / hm_bpw) + anw;
+    } else {
+        return anw;
+    }
 }
 
 // val intw_bit_usl: uns -> int array -> uns -> uns -> int64 array
 CAMLprim value
 hm_basis_intw_u_bit_sl(value a_shift, value a_a, value a_min_rnw, value a_max_rnw) {
-    return bit_shift_op(false, bit_sl_rnw, bit_sl, a_shift, a_a, a_min_rnw, a_max_rnw);
+    bool extend = (a_min_rnw != a_max_rnw);
+    return bit_shift_op(false, extend, bit_sl_rnw, bit_usl_extend, a_shift, a_a, a_min_rnw,
+      a_max_rnw);
 }
 
 // val intw_bit_isl: uns -> int array -> uns -> uns -> int64 array
 CAMLprim value
 hm_basis_intw_i_bit_sl(value a_shift, value a_a, value a_min_rnw, value a_max_rnw) {
-    return bit_shift_op(true, bit_sl_rnw, bit_sl, a_shift, a_a, a_min_rnw, a_max_rnw);
+    bool extend = (a_min_rnw != a_max_rnw);
+    return bit_shift_op(true, extend, bit_sl_rnw, bit_ssl_extend, a_shift, a_a, a_min_rnw,
+      a_max_rnw);
 }
 
 static void
-bit_usr(unsigned shift, const hm_word_t *a, size_t nw, hm_word_t *r, size_t rnw) {
-    size_t nbits = nw * hm_bpw;
-    shift %= nbits;
+bit_usr_extend(bool extend, unsigned shift, const hm_word_t *a, size_t nw, hm_word_t *r,
+  size_t rnw) {
+    shift = extend ? u_min(shift, min_bitwidth(false, a, nw)) : shift % (nw * hm_bpw);
     size_t word_shift = shift / hm_bpw;
     size_t subword_shift = shift % hm_bpw;
     size_t upper_shift = hm_bpw - subword_shift;
@@ -729,27 +823,33 @@ bit_usr(unsigned shift, const hm_word_t *a, size_t nw, hm_word_t *r, size_t rnw)
     }
 }
 
+static void
+bit_usr(unsigned shift, const hm_word_t *a, size_t nw, hm_word_t *r, size_t rnw) {
+    bit_usr_extend(false, shift, a, nw, r, rnw);
+}
+
 static size_t
-bit_sr_rnw(unsigned shift, size_t anw) {
+bit_sr_rnw(bool extend, unsigned shift, size_t anw) {
     return anw;
 }
 
 // val intw_bit_usr: uns -> int array -> uns -> uns -> int64 array
 CAMLprim value
 hm_basis_intw_bit_usr(value a_shift, value a_a, value a_min_rnw, value a_max_rnw) {
-    return bit_shift_op(false, bit_sr_rnw, bit_usr, a_shift, a_a, a_min_rnw, a_max_rnw);
+    bool extend = (a_min_rnw != a_max_rnw);
+    return bit_shift_op(false, extend, bit_sr_rnw, bit_usr_extend, a_shift, a_a, a_min_rnw,
+      a_max_rnw);
 }
 
 static void
-bit_ssr(unsigned shift, const hm_word_t *a, size_t nw, hm_word_t *r, size_t rnw) {
-    size_t nbits = nw * hm_bpw;
-    shift %= nbits;
+bit_ssr_extend(bool extend, unsigned shift, const hm_word_t *a, size_t nw, hm_word_t *r,
+  size_t rnw) {
+    shift = extend ? u_min(shift, min_bitwidth(true, a, nw)) : shift % (nw * hm_bpw);
     size_t word_shift = shift / hm_bpw;
     size_t subword_shift = shift % hm_bpw;
     size_t upper_shift = hm_bpw - subword_shift;
     size_t lower_shift = subword_shift;
-    hm_word_t msw = hm_word_usr(a[nw - 1], nbits - 1) ? 0xffffffffffffffffLU :
-      0LU;
+    hm_word_t msw = (extend && is_neg(a, nw)) ? 0xffffffffffffffffLU : 0LU;
     //                  \/      \/      \/      \/      \/
     // a:                33333333222222221111111100000000
     // r:  ~~~~~~~~~~~~~~3333333322222222111
@@ -766,15 +866,22 @@ bit_ssr(unsigned shift, const hm_word_t *a, size_t nw, hm_word_t *r, size_t rnw)
         }
         r[nw - word_shift - 1] = hm_word_sl(msw, upper_shift) | hm_word_usr(a[nw - 1], lower_shift);
     }
-    for (size_t i = nw - word_shift; i < nw; i++) {
+    for (size_t i = nw - word_shift; i < rnw; i++) {
         r[i] = msw;
     }
+}
+
+static void
+bit_ssr(unsigned shift, const hm_word_t *a, size_t nw, hm_word_t *r, size_t rnw) {
+    bit_ssr_extend(false, shift, a, nw, r, rnw);
 }
 
 // val intw_bit_ssr: uns -> int array -> uns -> uns -> int64 array
 CAMLprim value
 hm_basis_intw_bit_ssr(value a_shift, value a_a, value a_min_rnw, value a_max_rnw) {
-    return bit_shift_op(true, bit_sr_rnw, bit_ssr, a_shift, a_a, a_min_rnw, a_max_rnw);
+    bool extend = (a_min_rnw != a_max_rnw);
+    return bit_shift_op(true, extend, bit_sr_rnw, bit_ssr_extend, a_shift, a_a, a_min_rnw,
+      a_max_rnw);
 }
 
 static unsigned
@@ -1006,7 +1113,8 @@ z_mul_rnw(size_t anw, size_t bnw) {
 
 static value
 nz_mul(bool signed_, value a_a, value a_b, value a_min_rnw, value a_max_rnw) {
-    return binary_op(signed_, signed_ ? z_mul_rnw : n_mul_rnw, mul, a_a, a_b, a_min_rnw, a_max_rnw);
+    return binary_op_extend(signed_, signed_, signed_ ? z_mul_rnw : n_mul_rnw, mul, a_a, a_b,
+      a_min_rnw, a_max_rnw);
 }
 
 // val intw_umul: int array -> int array -> uns -> uns -> int64 array
@@ -1295,18 +1403,18 @@ of_real(bool signed_, value a_r, value a_min_rnw, value a_max_rnw) {
                     hm_word_t u[rnw];
                     init_one(u, rnw);
                     hm_word_t sign_neg[rnw];
-                    bit_sl(nbits-1, u, rnw, sign_neg, rnw);
-                    bit_sl(exponent - 52, t, rnw, u, rnw);
+                    bit_usl(nbits-1, u, rnw, sign_neg, rnw);
+                    bit_usl(exponent - 52, t, rnw, u, rnw);
                     u_bit_or(sign_neg, rnw, u, rnw, r, rnw);
                 } else {
-                    bit_sl(exponent - 51, t, rnw, u, rnw);
+                    bit_usl(exponent - 51, t, rnw, u, rnw);
                     bit_usr(1, u, rnw, r, rnw);
                 }
             } else {
-                bit_sl(exponent - 52, t, rnw, r, rnw);
+                bit_usl(exponent - 52, t, rnw, r, rnw);
             }
         } else {
-            bit_ssr(52 - exponent, t, rnw, r, rnw);
+            bit_ssr_extend(true, 52 - exponent, t, rnw, r, rnw);
         }
         break;
     }
@@ -1339,6 +1447,13 @@ real_of_parts(bool negative, unsigned exponent, uint64_t mantissa) {
     assert((mantissa & 0xfffffffffffffLU) == mantissa);
     uint64_t sign = negative ? 1 : 0;
     uint64_t biased_exponent = exponent + 1023;
+    if (biased_exponent > 2047) {
+        if (negative) {
+            return caml_copy_double(-INFINITY);
+        } else {
+            return caml_copy_double(INFINITY);
+        }
+    }
     union {
         double f;
         uint64_t bits;
@@ -1371,7 +1486,7 @@ to_real(bool signed_, value a_a) {
     unsigned exponent = sig_bits - 1;
     hm_word_t t[anw];
     if (sig_bits < 53) {
-        bit_sl(53 - sig_bits, a, anw, t, anw);
+        bit_usl(53 - sig_bits, a, anw, t, anw);
     } else {
         bit_usr(sig_bits - 53, a, anw, t, anw);
     }

@@ -114,7 +114,7 @@ module type SLimitless = sig
   (** Bitwise not. *)
 
   val bit_sl: shift:uns -> t -> t
-  (** Bit shift left. *)
+  (** Bit shift left, with sign extension in the special case of {!type:Zint.t}. *)
 
   val bit_sr: shift:uns -> t -> t
   (** Bit shift right, with sign extension iff {!type:t} is signed. *)
